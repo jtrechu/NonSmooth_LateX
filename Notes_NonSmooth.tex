@@ -1,0 +1,2919 @@
+\documentclass[11pt,a4paper]{article}
+
+% =========================================================
+% PACKAGES
+% =========================================================
+
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\input{optimization_figures.tex}
+\usepackage[a4paper,margin=2.8cm,headheight=15pt]{geometry}
+\usepackage[expansion=false]{microtype}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{placeins}
+
+% Mathematics
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+
+% References and links
+\usepackage[
+    colorlinks=true,
+    linkcolor=OptBlue,
+    citecolor=OptBlue,
+    urlcolor=OptBlue,
+    bookmarksnumbered=true
+]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Page design and typographic conventions
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Lecture notes}
+\fancyhead[R]{\small Non-Smooth Optimization}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\captionsetup{font=small,labelfont=bf,margin=1em}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt}
+\numberwithin{equation}{section}
+
+% =========================================================
+% MATHEMATICAL NOTATION
+% =========================================================
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\deff}{\coloneq}
+\newcommand{\Xad}{X_{\text{ad}}}
+\newcommand{\x}{\overline{x}}
+\newcommand{\eps}{\varepsilon}
+% =========================================================
+% THEOREM ENVIRONMENTS
+% =========================================================
+
+% Shared counter, reset at each section
+\theoremstyle{plain}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Definitions and examples share the same counter
+\theoremstyle{definition}
+
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{examples}[theorem]{Examples}
+
+% Remarks share the same counter
+\theoremstyle{remark}
+
+\newtheorem{remark}[theorem]{Remark}
+
+% =========================================================
+% PDE SYSTEMS
+% =========================================================
+
+% Automatically sized left brace, arbitrary number of lines,
+% one equation number for the entire system.
+% Supports \label, \ref, \eqref, and \cref.
+
+\newenvironment{pdesystem}
+  {\begin{equation}
+   \left\{
+   \begin{aligned}}
+  {\end{aligned}
+   \right.
+   \end{equation}}
+
+% =========================================================
+% DOCUMENT INFORMATION
+% =========================================================
+
+\title{Advanced Topics in Numerical Analysis: Non-Smooth Optimization}
+\author{Jaime Díaz-Trechuelo Sánchez-Moliní}
+\date{Winter Semester 2026-27}
+
+% =========================================================
+% DOCUMENT
+% =========================================================
+
+\begin{document}
+
+\maketitle
+\thispagestyle{plain}
+
+    These course notes are a work in progress, they were last updated \today. They follow Prof. Dr. Neitzel's course during the winter semester of 2026-27 at Univeristät Bonn. They are based on my personal handwritten notes of the course so they are bound to be full of typos or inconsistencies. Feel encouraged to let me know if you spot any.
+
+\tableofcontents
+\clearpage
+
+\section{Differentiable finite-dimensional constrained optimization}
+\label{sec:smooth-constrained}
+This first section is a review of classic finite dimensional optimization. We discuss convexity, necessary and sufficient conditions and formalize results using cones, which appear as a useful tool in optimization.
+
+Consider the optimization problem
+\begin{equation}
+\begin{aligned}
+\min& f(x) && f:\R^n\longrightarrow \R \text{ smooth (at least }C^1\text{)}\\
+\text{s.t. }& x\in \Xad
+\end{aligned}
+\label{problem}
+\end{equation}
+\begin{theorem}\label{thm:existence}
+Let $f$ be continuous on $\Xad$, and suppose there exists $y\in\Xad$ such that \[N(f,f(y)) = \{x:f(x)\leq f(y)\}\]
+has the property that $N(f,f(y)) \cap \Xad$ is nonempty and compact. Then there exists at least one optimal solution.
+\end{theorem}
+\begin{figure}[ht]
+    \centering
+    \SublevelSetFigure
+    \caption{Illustration of \cref{thm:existence}.}
+    \label{fig:neighb}
+\end{figure}
+The idea behind this theorem is that the minimum of such a function would have to be in $N(f,f(y))$ and by compactness it suffices to apply Weierstrass theorem.
+\begin{corollary}\label[corollary]{cor:coercivity}
+$\Xad$ is nonempty and closed, $f$ continuous on $\Xad$ with coercivity, i.e. $\lim_{\|x\|\to\infty}f(x) =\infty$. Then, all level sets are always compact. By application of \cref{thm:existence} we have a solution.
+\end{corollary}
+We now introduce the \textbf{first-order necessary condition (FON)}. We state that if $\overline{x}\in\Xad$ is a local minimum of \eqref{problem} then
+\[
+\nabla f(\overline{x})^T(x-\overline{x}) \geq 0, \quad \forall x\in\Xad
+\]
+\begin{definition}[Cone]\label[definition]{def:cone}
+nonempty $K\subset \R^n$ is called a cone if
+\[
+x\in K \implies \alpha x, \ \forall \alpha >0.
+\]
+Note that $\mathbf{0}\in\R^n$ may or may not be in $K$.
+\end{definition}
+\begin{definition}[Conic hull]\label[definition]{def:conic-hull}
+Take a nonempty set $A\subset\R^n$, $a\in A$. The set \[
+K(A,a)\deff \{\alpha(x-a):\ x \ \in A, \alpha >0\}\] is the conic hull of $A-a$ (or the cone generated by $A-a$).
+\end{definition}
+\begin{definition}[Normal direction]\label[definition]{def:normal-cone} A vector $d\in\R^n$ is a normal direction of $A$ in $a$ if
+\[
+d^T(x-a) \leq 0, \ \forall x\in A \text{ (here }A\text{ is convex).}
+\]
+The set of all normal directions is $N(A,a)$, the normal cone to $A$ in $a$.
+\end{definition}
+One may wonder whether or not all cones are convex. The answer is \textbf{no}. Take for instance $A = \{0,e_1,e_2\}$ and one can check that the cone $K(A,0)$ is $\left([0,\infty)\times\{0\}\right) \bigcup \left(\{0\}\times [0,\infty)\right)$, which is clearly not convex.
+\begin{definition}[Dual/Polar cone]\label[definition]{def:polar-cone} Given a cone $K$, we define its dual cone as
+\[
+K^\star = \{ y\in\R^n : \langle y,x\rangle \leq 0, \ \forall x\in K\}.
+\]
+\end{definition}
+\begin{lemma}\label[lemma]{lem:normal-polar}
+Let $\Xad$ convex and nonempty, $\overline{x}\in\Xad$ then $N(\Xad,\overline{x}) = K(\Xad,\overline{x})^\star$.
+\end{lemma}
+\begin{proof}
+$\boxed{\ \supset \ }$ Let $d\in K(\Xad,\overline{x})^\star \implies \langle d,z\rangle \leq 0, \ \forall z\in K(\Xad,\overline{x})$. From here we get
+\[
+\alpha\langle x-\overline{x},z\rangle \leq 0, \ \forall \alpha>0, \ \forall x\in\Xad
+\]
+from here we have $d\in N(\Xad,\overline{x})$.\\
+
+$\boxed{\ \subset \ }$ Let $d\in N(\Xad,\overline{x})\implies \langle d,x-\overline{x}\rangle\leq 0, \ \forall x\in\Xad$. From here we get
+\[
+\langle d,\alpha(x-\overline{x})\rangle \leq 0, \forall x\in\Xad, \alpha >0 \implies \langle d,z\rangle \leq 0, \ \forall z\in K(\Xad,\overline{x}),
+\]
+from here $d\in K(\Xad,\overline{x})^\star$.
+\end{proof}
+Going back to FON we know that if $\x\in\Xad$ is a local minimum of \eqref{problem} then
+\[
+\nabla f(\x)^T(x-\x)\geq 0, \ \forall x\in\Xad
+\]
+\[
+\iff -\nabla f(\x)^T\alpha(x-\x)\leq 0, \ \forall x\in\Xad, \alpha>0
+\]
+\[
+\iff -\nabla f(\x)\in N(\Xad,\x) = K(\Xad,\x)^\star.
+\]
+This gives a characterization of the first-order necessary condition in terms of cones. The interaction between the objective, the constraints and the normal cone is illustrated in \cref{fig:normal-cone}
+\begin{figure}[H]
+    \centering
+    \NormalConeFigure
+    \caption{The normal cone at a constrained minimum.}
+    \label{fig:normal-cone}
+\end{figure}
+As intuition, we consider the following two dimensional problem:
+\begin{equation}
+\begin{aligned}
+\min& f(x)\deff -\frac{1}{2}(x_1^2+x_2^2)\\
+\text{s.t. }& h(x)\deff x_2-x_1+1=0
+\end{aligned}
+\label{example1}
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \EqualityConstraintFigure
+    \caption{Graphical representation of \eqref{example1}}
+    \label{fig:levelsets}
+\end{figure}
+It seems like for a point to be a minimum we need $\nabla h(\x)\parallel \nabla f(\x)$. Meaning,
+\[
+\nabla f(\x) \pm \mu \nabla h(\x) \text{ for some }\mu,
+\]
+as a convention we typically choose $+$, at least in finite dimensions. This clearly reminds us of the KKT conditions.
+\subsection{Problems with linear equality constraints}\label{subsec:linear-equality}
+We now consider
+\begin{equation}
+\begin{aligned}
+\min&f(x)\\
+\text{s.t. }&Ax=b.
+\end{aligned}
+\label{linearequ}
+\end{equation}
+It should be clear that $\{x: Ax=b\}$ is a closed and convex set. For this family we can give full characterizations of the cones for $\x\in\Xad$:
+\[K(\Xad,\x) = \{\alpha(x-\x),\ \alpha>0,x\in\Xad\} = \text{null}(A).\] 
+Similarly
+\[K(\Xad,\x)^\star = N(\Xad,\x) = \text{im}(A^T). \]
+Taking these considerations into account we note that $\x\in\Xad$ is a local minimum $\implies \nabla f(\x)^T(x-\x)\geq 0, \ \forall x \in \Xad \implies -\nabla f(\x) \in N(\Xad,\x) = K(\Xad,\x)^\star = \text{im}(A^T)$, this can be written as
+\[
+\exists \overline{\mu}\in\R^m \text{ s.t. } A^T\overline{\mu} = -\nabla f(\x) \iff \nabla f(\x) +A^T\overline{\mu} = 0 \iff \nabla_x\mathcal{L}(\x,\overline{\mu})=0.
+\]
+Where 
+\[
+\mathcal{L}(x,\mu) = f(x) +\langle Ax-b,\mu\rangle.
+\]
+The argument we have developed above gives us the next result.
+\begin{theorem}\label{thm:linear-equality}
+If $\x$ is a local minimum of \eqref{linearequ}, and $f$ is smooth in $\x$. There is a Lagrange multiplier $\overline{\mu}\in\R^m$ such that $\nabla f(\x)+A^T\overline{\mu}=0,\ A\x=b.$
+\end{theorem}
+\begin{proof}
+This is proven by the argument above.
+\end{proof}
+\subsection{Problems with linear equality and inequality constraints}\label{subsec:linear-constraints}
+Consider
+\begin{equation}
+\begin{aligned}
+\min& f(x) && f:\R^n\to\R\\
+\text{s.t. }& h(x)\deff Ax-b=0 && A\in\R^{m\times n},b\in\R^m\\
+& g(x)\deff Gx-r\leq0 && G\in\R^{p\times n},r\in\R^p,
+\end{aligned}
+\label{linealineq}
+\end{equation}
+here it is clear that $h,g$ are differentiable/smooth.
+\begin{theorem}\label{thm:linear-kkt}
+Under the above conditions let $\x\in\Xad :=\{x\in\R^n:Ax=b,\ Gx\leq r\}$, a local minimizer. Then there exist Lagrange multipliers $\overline{\mu}\in\R^m,\overline{\lambda}\in\R^d$, such that
+\begin{subequations}\label{eq:linear-kkt}
+\begin{align}
+	\nabla f(\x) + A^T\overline{\mu}+G^T\overline{\lambda} &= 0 \label{eq:linear-kkt-stationarity} \\
+    A\x-b &= 0 \label{eq:linear-kkt-equality}\\
+    G\x-r &\leq 0 \label{eq:linear-kkt-inequality}\\
+    \overline{\mu}\in\R^m,\ \overline{\lambda}\in\R^p_+,\ \langle G\x-r,\overline\lambda \rangle &= 0. \label{eq:linear-kkt-slackness}
+\end{align}
+\end{subequations}
+Here, condition \eqref{eq:linear-kkt-slackness} is known as \emph{complementary slackness}.
+\end{theorem}
+Consider the example in \cref{fig:triangle}, where the only constraints are inequalities given by
+\[G=\left(
+\begin{array}{cc}
+-1&0\\
+0&-1\\
+1&1\\
+\end{array}\right), \ r=\left(\begin{array}{c} 
+0\\0\\-1
+\end{array}\right).
+\]
+\begin{figure}[H]
+    \centering
+    \TriangleNormalConeFigure
+    \caption{Example with linear inequality constraints and minimum reached at origin}
+    \label{fig:triangle}
+\end{figure}
+We know that $\{g_1=0\}$ as a level set is $\perp \nabla g_1$. Looking at the example it seems clear that the normal cone is the one spanned by the gradient of the active inequality constraints. 
+It seems like $-\nabla f(\x) \in N(\x,\Xad)$ is saying that 
+\[-\nabla f(x) = \sum_{i\text{ act.}} \lambda_i\nabla h_i(\x)\] for $\lambda_i \geq 0$ since it is a cone. Which illustrates complementary slackness.
+
+If we take 
+\[
+\mathcal{L}(x,\mu,\lambda) \deff f(x) + \langle Ax-b,\mu\rangle+ \langle Gx-r,\lambda\rangle
+\]
+\[
+\overset{\eqref{eq:linear-kkt-stationarity}}{\iff} \nabla_x\mathcal{L}(\x,\overline{\mu},\overline{\lambda}) = 0
+\]
+\[
+\overset{\eqref{eq:linear-kkt-equality}}{\iff}\nabla_\mu \mathcal{L}(\x,\overline{\mu},\overline{\lambda}) = 0, \ \nabla_\lambda \mathcal{L}(\x,\overline{\mu},\overline{\lambda})=0.
+\]
+To formalize this observation, we introduce a further cone.
+\begin{definition}[Linearized tangential cone]\label[definition]{def:linearized-tangential-cone}
+For a $\Xad$ defined like above we define
+\[
+L(\Xad,\x) \deff \left\{ d\in\R^n: Ad=0, \langle g^j,d\rangle \leq 0, j \in \mathcal{J}(\x)\right\},
+\]
+where $\mathcal{J}(\x) \deff \left\{j\in\{1,...,p\}: g^j(\x) = 0\right\}$.
+\end{definition}
+
+\begin{lemma}\label[lemma]{lem:linear-cones}
+$K(\Xad,\x) = L(\Xad,\x)$.
+\end{lemma}
+\begin{proof}
+$\boxed{\ \subset \ }$ Let $d\in K(\Xad,\x)$ which we can write as $d=\alpha(x-\x)$ with nonnegative $\alpha$ and admissible $x$. This means
+\[Ad = A\alpha(x-\x) = 0 \implies d \in \text{null}(A),\]
+from here
+\[
+\langle g^j,x\rangle \leq r_j = \langle g^j,\x\rangle, \ \forall j\in\mathcal{J}(\x) \implies \langle g^j,d\rangle = \alpha\langle g^j,\x-x\rangle \leq 0, \ \forall j \in \mathcal{J}(\x).
+\]
+Which precisely means $d\in L(\Xad,\x)$.\\
+$\boxed{\ \supset \ }$ Let $d\in L(\Xad,\x),\ j\in\mathcal{J}(\x) \implies \langle g^j,x) < r_j$. Since the inequality is active we have $\bar{t}_j$ such that
+\[
+\langle g^j,\x+t_jd\rangle < r_j, \forall t_j \in [0,\bar{t}_j], \text{ take } \bar{t} = \min_{j\not\in\mathcal{J}(\x)}\bar{t}_j
+\]
+in case there are no inactive constraints, take some arbitrary $\bar{t}>0$
+\[
+\langle g^j,\x+\bar{t}d\rangle < r_j, \ \forall j \not\in\mathcal{J}(\x)
+\]
+but since $d\in L(\Xad,\x)$ we also know that
+\[
+\langle g^j,d\rangle \leq 0, \ Ad=0, \ \forall j \in \mathcal{J}(\x).
+\]
+Now $A(\x+\bar{t}d)  = A\x+\bar{t}Ad = A\x = b$, and 
+\[j\in\mathcal{J}(\x): \ \langle g^j,\x+\bar{t}d\rangle = \langle g^j,\x\rangle + \bar{t}\langle g^j,d\rangle \leq \langle g^j,\x\rangle = r_j.\]
+And $\x + \bar{t}d\in\Xad$, meaning $\alpha(\x+\bar{t}d - \x) \in K(\Xad,\x)$. It suffices to take $\alpha = \bar{t}^{-1}$ giving $d\in K(\Xad,\x)$.
+\end{proof}
+The next part of the section consists on defining a new cone
+\[
+N(A,G,\x) \deff \text{im}(A^T) + G(\x)^T\R^{p(\x)}_+
+\]
+\[
+= \left\{ 
+\sum_{i=1}^m\mu_ia_i+\sum_{j\in\mathcal{J}(\x)}\lambda_jg^j\ :\ \mu\in\R^n,\lambda_j\geq 0,\ \forall j\in\mathcal{J}(\x)
+\right\}
+\]
+We are interested in showing
+\[N(\Xad,\x) = N(A,G,\x).\]
+First, recall that we already know $N(\Xad,\x)=K(\Xad,\x)^\star$ (I) and $K(\Xad,\x) = L(\Xad,\x)$ (II). Note that by (II) and the definition of the linearized cone we know that $K(\Xad,\x)$ will be closed, together with a convex cone which we already knew. From the definition of $N(A,G,\x)$ one can also show this cone to be closed and convex. One can observe by definition of the dual cone that 
+\[
+N(A,G,\x)^\star = L(\Xad,\x) \quad \text{(III)}
+\]
+our goal is to prove 
+\begin{proposition}\label[proposition]{prop:bipolar}
+Let $K\subset \R^n$ is a closed convex cone $\implies \left(K^\star\right)^\star = K$.
+\end{proposition}
+The reason this is an interesting result is that we would get 
+\[ K(\Xad,\x) = \left(K(\Xad,\x)^\star\right)^\star \quad \text{(IV)}_{\text{a}} \]
+\[
+N(A,G,\x) = \left(N(A,G,\x)^\star\right)^\star \quad \text{(IV)}_{\text{b}}
+\]
+\begin{lemma}\label[lemma]{lem:polar-inclusion}
+Let $K_1,K_2$ convex cones with $K_1\subset K_2$, then $K^\star_2 \subset K^\star_1$.
+\end{lemma}
+\begin{proof}
+Let $d\in K_2^\star$ \[ 
+\langle d,x\rangle \leq 0 \ \forall x \in K_2 \implies \langle d,x\rangle \leq 0, \ \forall d\in K_1.\]
+Meaning, $d \in K_1^\star$.
+\end{proof}
+So now we get (V) $L(\Xad,\x)^\star \subset \left(N(A,G,\x)^\star\right)^\star$. If we had \cref{prop:bipolar}, this is just $N(A,G,\x)$.
+\begin{lemma}\label[lemma]{lem:normal-inclusion}
+$N(A,G,\x) \subset K(\Xad,\x)^\star = N(\Xad,\x)$.
+\end{lemma}
+\begin{proof}
+Let $s\in N(A,G,\x)$, then for all $d\in  K(\Xad,\x)$ we get
+\[
+ \langle s,d\rangle = \underbrace{\sum_i\mu_i\langle a^i,d\rangle}_{=0} + \sum_{j\in\mathcal{J}(\x)}\underbrace{\lambda_j}_{\geq 0}\underbrace{\langle g^j,d\rangle}_{\leq 0} \leq 0,
+\]
+by definition, $s\in K(\Xad,\x)^\star$.
+\end{proof}
+\begin{corollary}\label[corollary]{cor:polar-linear}
+$K(\Xad,\x) = N(A,G,\x)^\star$.
+\end{corollary}
+\begin{proof}
+$\boxed{\ \subset \ }$ Trivial.\\
+$\boxed{\ \supset \ }$ We use the previous results, and apply \cref{lem:normal-polar} to the following equality:
+\[
+N(\Xad,\x) \overset{\text{(I)}}{=}K(\Xad,\x)^\star \overset{\text{(II)}}{=}L(\Xad,\x)^\star \overset{\text{(III)}}{=}\left(N(A,G,\x)^\star\right)^\star.
+\]
+\end{proof}
+Assuming \cref{prop:bipolar}, taking duals in \cref{cor:polar-linear} we have that 
+\[K(\Xad,\x)^\star = N(A,G,\x)\]
+which by (I) gives $N(\Xad,\x) = N(A,G,\x)$ which is what we wanted to show.\\
+Moreover, the identification $N(\Xad,\x) = N(A,G,\x)$ means that $-\nabla f(x) \in N(\Xad,\x)$ can be rewritten as the first Karush-Kuhn-Tucker condition. Hence, this proves KKT in this family of problems. We now move to showing the proposition, for which we need a version of the Hahn-Banach Theorem.
+\begin{proposition}\label[proposition]{prop:separation}
+Let $C\subset \R^n$ be nonempty closed and convex, and $z\in\R^n,\ z\notin C$. Then there exists $s\in\R^n\setminus\{0\}$ such that
+\[
+\langle s,z \rangle > \sup_{x\in C}\langle s,z\rangle
+\]
+i.e. $s$ separates $\{z\}$ and $C$ strictly. 
+\end{proposition}
+\begin{proof}
+Let $x\deff\text{Proj}_C(z)$ i.e. $\min_{x\in C}\|x-y\|^2$, which is a convex, smooth problem. This means $\tilde{x}$ solves the projection iff $\nabla f(\tilde{x})^T(x-\tilde{x}) \geq 0, \ \forall x\in C$, which we will write as
+\[\langle \tilde{x}-z, x-\tilde{x}\rangle \geq 0, \ \forall x\in C.\]
+The solution exists by coercivity and is unique by strict convexivity.
+\[\implies 0 \geq \langle z-\tilde{x},x-\tilde{x}\rangle, \ \forall x\in C\]
+Take $s\deff z -\tilde{x}$:
+\[0\geq \langle s,x-\tilde{x}\rangle = \langle s,x-z+s\rangle = \langle s,x\rangle -\langle s,z\rangle +\|s\|^2, \ \forall x\in C\]
+Rearranging, $\langle s,z\rangle -\|s\|^2 \geq \langle s,x\rangle, \ \forall x\in C$, with $\|s\|^2>0$.
+\end{proof}
+\begin{corollary}\label[corollary]{cor:cone-separation}
+If $K\subset\R^n$ nonempty, closed and convex cone. Then there is $s\in\R^n$ such that
+\[\langle s,x\rangle > 0 = max_{y\in K}\langle s,y\rangle\].
+\end{corollary}
+\begin{proof}
+We already know that 
+\[
+\exists s: \ \langle s,x\rangle > \sup_{y\in K}\langle s,y\rangle \geq \langle s,0\rangle = 0,
+\]
+where the last step is due to $K$ being closed and hence $0\in K$.\\
+Assume there is $z\in K$ such that $\langle s,z\rangle >0$ then $\alpha z\in K$ for any $\alpha >0$ therefore if $\alpha\to\infty$ we can make $\langle s,\alpha z\rangle \to \infty$, this contradicts the fact that $\langle s,z \rangle$ is strictly greater than the supremum.
+\end{proof}
+We now prove \cref{prop:bipolar}.
+\begin{proof}[Proof of \cref{prop:bipolar}]
+Note that
+\[
+(K^\star)^\star = \left\{d\in\R^n: \langle s,d\rangle \leq 0, \ \forall s\in K^\star\right\}.
+\]
+$\boxed{ \ \supset \ }$ Let $d\in K$, for arbitrary $s\in K^\star$ we see that $\langle s,d\rangle \leq 0 \implies d\in (K^\star)^\star$.\\
+$\boxed{ \ \subset \ }$ Let's take $d\in(K^\star)^\star$, and assume $d\not\in K$, we know that $\exists s$ as in the previous corollary.
+\[
+\implies \langle s,z \rangle \leq 0, \ \forall y\in K \implies s \in K^\star.
+\]
+However, by $d\in(K^\star)^\star$ we have $\langle s,d\rangle \leq 0$ yielding a contradiction.
+\end{proof}
+
+\subsection{Smooth problems with non-linear constraints}\label{subsec:nonlinear-constraints}
+Consider
+\begin{equation}
+\begin{aligned}
+\min& f(x) && f:\R^n\to\R&\text{ smooth}\\
+\text{s.t. }& h(x)=0 && h:\R^n\to\R^m&\text{ smooth}\\
+& g(x)=0 && g:\R^n\to\R^p&\text{ smooth},
+\end{aligned}
+\label{smoothopt}
+\end{equation}
+For this type of problem we need to build yet another cone.
+\begin{definition}[Tangential cone]\label[definition]{def:tangent-cone}
+\[
+T(\Xad,\x) \deff \left\{
+d\in\R^n:\ \exists\{\eta_k\},\eta_k>0,\{x^k\}\subset\Xad,\text{ s.t. } x^k\to\x,\ d^k\deff\eta_k(x^k-\x)\to d
+\right\}
+\]
+equivalently we could take $\{t_k\}\downarrow 0$ and parametrize the $d^k$ as $t_k^{-1}(x^k-\x)$. 
+\end{definition}
+In \cref{fig:tangent} one can see different instances of the tangential cone to different sets at $x=0$.
+\begin{figure}[H]
+    \centering
+    \TangentConeExamples
+    \caption{Examples of tangent cones (red) and conic hulls (pink).}
+    \label{fig:tangent}
+\end{figure} 
+Any $d\in T(\Xad,\x)$ is called a \emph{tangential direction} at $x$.
+\begin{proposition}\label[proposition]{prop:tangent-fon}
+Let $\x\in\Xad$ (not necessarily convex) be a local solution of \eqref{smoothopt}. Then
+\[
+\nabla f(\x)^Td\geq 0,\ \forall d\in T(\Xad,\x).
+\]
+\end{proposition}
+\begin{proof}
+Let $\{\eta_k\}$ as $\{x^k\}$ as in the definition. By local minimality, for some $k^\star$ large enough
+\[\eta_k\left(f(x^k)-f(\x)\right)\geq 0 ,\ \forall k \geq k^\star\]
+We now take limit applying a Taylor expansion
+\[
+\lim_{k\to\infty}\eta_k\left(\underbrace{\nabla f(\x)^T(x^k-\x)}_{\to\nabla f(\x)^Td} + \underbrace{\frac{\text{o}(\|x^k-\x\|)}{\|x^k-\x\|}}_{\to 0}\underbrace{\|x^k-\x\|}_{\times\eta_k \to \|d\|<\infty}\right) \geq 0
+\]
+From where $\nabla f(\x)^Td\geq 0$.
+\end{proof}
+It seems clear that in general the tangential cone may be complicated to obtain. So we may look for good approximations based on what we know from $\Xad$. Particularly from its representation as a collection of constraints.
+\begin{definition}[Linearized cone]\label[definition]{def:linearized-cone} Given a collection of constraints as in \eqref{smoothopt} we define the linearized cone as
+\[
+T_{\text{lin}}(g,h,\x) \deff \left\{
+d\in\R^n:\ \nabla g^j(\x)^Td \leq 0, \forall j\in\mathcal{J}(\x);\ \nabla h(\x)^Td = 0,\ \forall i=1,...,m
+\right\}
+\]
+\end{definition}
+Clearly, looking back at the previous subsection, this cone is just the same as $K$ and $L$. But crucially this approximation does not depend on the set $\Xad$, but rather on its representation. So the linearized cone is not unique, and how \emph{good} of an approximation it is depends on how nice our constraints are.
+\begin{example}[Non-uniqueness of $T_{\text{lin}}$]\label[example]{ex:linearized-nonuniqueness}
+Take the feasible set $\Xad=[-1,1]\times\{0\}$ and
+$\bar x=(-1,0)$. Consider two equivalent representations:
+\begin{align*}
+    x_1-1 &\leq 0, & x_1-1 &\leq 0,\\
+    -x_1-1 &\leq 0, & -x_2-(x_1+1)^3 &\leq 0,\\
+    x_2 &= 0, & x_2 &= 0.
+\end{align*}
+The corresponding linearized cones are
+\[
+T_{\text{lin}}^{(1)}(\bar x)=\R_+\times\{0\},
+\qquad
+T_{\text{lin}}^{(2)}(\bar x)=\R\times\{0\}.
+\]
+However, the tangent cone is independent of the
+constraint representation:
+\[
+T(\Xad,\bar x)=\R_+\times\{0\}.
+\]
+Hence, the linearized cone depends on the choice of
+constraint functions.
+
+See that in the first representation we obtain the true tangential cone. This is because our choice of constraints was linear.
+\end{example}
+We have observed that in general $T\neq T_{\text{lin}}$, but something we can observe in our examples is that 
+\[T(\Xad,\x) \subset T_{\text{lin}}(g,h,\x)\]
+Which is always true and can be proven.
+
+Remember that from FON
+\[
+\x\in\Xad, \ \nabla f(\x)^Td\geq 0,\ \forall d\in T(\Xad,\x) \iff -\nabla f(\x) \in T(\Xad,\x)^\star.
+\]
+If $T(\Xad,\x)^\star = T_{\text{lin}}(g,h,\x)^\star$, then we can write this statement as 
+\[
+-\nabla f(\x) \in T_{\text{lin}}(g,h,\x)^\star
+\]
+When this happens we are in a special case of problems in which the linearized cone tells us what we need about the problem, we distinguish two cases:
+\begin{itemize}
+\item We say \textbf{GCQ} holds when $T(\Xad,\x)^\star = T_{\text{lin}}(g,h,\x)^\star$.
+\item We say \textbf{ACQ} holds when $T(\Xad,\x) = T_{\text{lin}}(g,h,\x)^\star$.
+\end{itemize}
+From what we have already discussed it should be clear that ACQ $\implies$ GCQ. But they are clearly not equivalent.
+\begin{example}[GCQ without ACQ]\label[example]{ex:gcq-not-acq}
+Consider the feasible set
+\[
+\Xad=\{x\in\R^2:-x_1\leq 0,\ -x_2\leq 0,\ x_1x_2=0\}.
+\]
+At $\bar x=(0,0)$, we have
+\begin{align*}
+T(\Xad,\bar x)
+    &= (\R_+\times\{0\})\cup(\{0\}\times\R_+),\\
+T_{\text{lin}}(\bar x)
+    &= \R_+^2.
+\end{align*}
+Hence, ACQ fails. However,
+\[
+T(\Xad,\bar x)^\circ
+=T_{\text{lin}}(\bar x)^\circ
+=\R_-^2,
+\]
+so GCQ holds. This is also a nice example of the fact that the tangential cone of a set is not necessarily a convex set.
+\end{example}
+\begin{figure}[H]
+    \centering
+    \GCQExampleFigure
+    \caption{Example where ACQ fails and GCQ holds.}
+    \label{fig:gcq}
+\end{figure}
+Any condition that implies GCQ is what we call a \emph{constraint qualification}. If $\x\in\Xad$ is a local solution of \eqref{smoothopt} in which a CQ holds we get:
+\begin{subequations}\label{eq:smooth-kkt}
+\begin{align}
+	\nabla f(\x) + \overline{\mu}\nabla h(\x)+\overline{\lambda}\nabla g(\x) &= 0 \label{eq:smooth-kkt-stationarity}\\
+    h(\x) &= 0 \label{eq:smooth-kkt-equality}\\
+    g(\x) &\leq 0 \label{eq:smooth-kkt-inequality}\\
+    \overline{\mu}\in\R^m,\ \overline{\lambda}\in\R^p_+,\ \langle g(\x),\overline\lambda \rangle &= 0. \label{eq:smooth-kkt-slackness}
+\end{align}
+\end{subequations}
+which is KKT.\\
+In terms of how good this constraint qualifications are, can one find a problem where CQ does not hold but where we actually have a global minimum?
+\begin{example}[Problem with a solution where CQ fails]\label[example]{ex:no-cq-minimum}
+\begin{align*}
+\min f(x,y) &\deff x+y\\
+\text{s.t. }g(x,y)&\deff x^2+y^2\leq 0 
+\end{align*}
+Which is just a complicated way to say our set is just the origin. It is then clear that $\Xad = \{0\}$, which means $T(\Xad,\x)=\{0\}$. But $T_{\text{lin}}(g,\x) =\R^2$. They don't match, and their polars won't match either. However it is clear that the problem has a minimum at its only feasible point.
+\end{example}
+Something else we might want, specifically from an algorithm point of view, is uniqueness of the Lagrange multipliers, let's consider the following motivating example.
+\begin{example}[Non-uniqueness of Lagrange multipliers]\label[example]{ex:nonunique-multipliers}
+Consider the triangle described in the first case of \cref{fig:tangent}. Given by the constraints:
+\[
+0\overset{(1)}{\leq} x_1 \overset{(2)}{\leq}1; \quad  0\overset{(3)}{\leq} x_2 \overset{(4)}{\leq}1;\quad x_2\overset{(5)}{\leq}1-x_1
+\]
+If we look at the point $\x=(1,0)$. In this point the active constraints are $\mathcal{J}(\x) = \{1,4,5\}$ with
+\[\nabla g_1(\x) = (-1,0)^T,\ \nabla g_2(\x) = (0,1)^T, \ \nabla g_3(\x) = (1,1)^T\]
+we know that KKT holds here by the constraints being all linear. However, it is also clear by the dimension of $\R^2$ that the set $\{\nabla g_j(\x)\}_{j\in\mathcal{J}(\x)}$ is not linearly independent, meaning multipliers cannot be unique.
+\end{example}
+This example motivates yet another constraint qualification, that is quite simple to check.
+\begin{lemma}[Linear Independence Constraint Qualification]\label[lemma]{lem:licq}
+If
+\[
+\left\{\nabla h_i(\x)\right\}_{i=1,...,m}\bigcup\left\{\nabla g_j(\x)\right\}_{j\in\mathcal{J}(\x)}
+\]
+is linearly independent, then CQ holds.
+\end{lemma}
+More constraint qualifications exist. We list a final one.
+\begin{lemma}[Mangasarian-Fromovitz Qualification Constraint]\label[lemma]{lem:mfcq}
+If the set $\{\nabla h_i(\x)\}_{i=1,...,m}$ is linearly independent, and $\exists d$ such that $\nabla g_i(\x)^Td<0, \ i\in\mathcal{J}(\x)$ and $\nabla h_j(\x)^Td = 0$, then the problem CQ holds.
+\end{lemma}
+Lastly, we note that even when no CQ hold, Lagrange multipliers might still exist and characterize an optimum.
+\begin{example}[Lagrange multipliers without CQ]\label[example]{ex:multipliers-without-cq}
+Consider the optimization problem
+\begin{align*}
+    \min_x \quad & f(x)=x_1^2-x_2\\
+    \text{s.t.}\quad & x_2-x_1^5\leq 0,\\
+    & -x_2\leq 0.
+\end{align*}
+The point $\bar x=(0,0)$ is a local minimizer, since
+for feasible $x$ sufficiently close to $\bar x$,
+\[
+f(x)\geq x_1^2-x_1^5\geq 0=f(\bar x).
+\]
+
+However,
+\begin{align*}
+T(\Xad,\bar x)&=\R_+\times\{0\},\\
+T_{\text{lin}}(\bar x)&=\R\times\{0\}.
+\end{align*}
+Taking polars,
+\begin{align*}
+T(\Xad,\bar x)^\star&=\R_-\times\R,\\
+T_{\text{lin}}(\bar x)^\star&=\{0\}\times\R.
+\end{align*}
+Thus, neither ACQ nor GCQ holds. Nevertheless,
+\[
+-\nabla f(\bar x)=(0,1)
+\in T_{\text{lin}}(\bar x)^\star,
+\]
+and the KKT conditions hold with multipliers
+$\lambda_1=1$ and $\lambda_2=0$.
+
+This illustrates that constraint qualifications are
+sufficient but not necessary for the existence of
+Lagrange multipliers at a local minimizer.
+\end{example}
+\begin{figure}[H]
+    \centering
+    \NoCQFigure
+    \caption{Example with no constraint qualifications where Lagrange multiplier characterize a solution.}
+    \label{fig:no-cq}
+\end{figure}
+\FloatBarrier
+\section{Finite-dimensional convex and non-smooth optimization}\label{sec:convex-nonsmooth}
+\subsection{Unconstrained, convex and non-smooth optimization}\label{subsec:convex-basics}
+ A simple example is $f\deff |x|$ where the minimum clearly exists in $0$ but by non-differentiability our optimality conditions won't hold.
+\begin{definition}[Epigraph]\label[definition]{def:epigraph} Given a function $f:\R^n\to\R$ we define the epigraph of the function as
+\[\text{epi}(f) \deff \{(x,r)\in\R^n\times\R: r\geq f(x)\}.\]
+\end{definition}
+The epigraph of a convex function is a useful tool because it can characterize the function as such. A function is convex if and only if its epigraph is a convex set. We will now characterize hyperplanes.
+\begin{definition}[Hyperplane]\label[definition]{def:hyperplane}
+Given $r\in\R$ and $s\in\R^n$ we define the hyperplane as
+\[
+H_{s,r} \deff \{x\in\R^n:\ s^Tx=r\}
+\]
+\end{definition} 
+We will be interested in how hyperplanes interact with convex sets,
+\begin{definition}[Supporting hyperplane]\label[definition]{def:supporting-hyperplane}
+Let $C$ be a nonempty convex set. Then we say $H_{s,r}$ is a supporting hyperplane for $C$ at $x\in\partial C$ if and only if 
+\[
+\langle s,x\rangle = r >\langle s,y\rangle, \ \forall y\in C
+\]
+if $s\neq0,\ r\neq0$ we say the hyperplane is non-trivial.
+\end{definition}
+Note that for convex functions that are at least once differentiable then we can easily characterize the supporting hyperplanes of epi$(f)$. Particularly $H_{\nabla f(x),-1}$ is a supporting hyperplane of epi$(f)$ at $(x,f(x))$.
+\begin{lemma}\label[lemma]{lem:supporting-hyperplane}
+If $C\subset \R^n$ convex and nonempty with nonempty int$(C)$, and $C\neq\R^n$. Then for all $x\in\partial C$ there is a non-trivial supporting hyperplane. 
+\end{lemma}
+\begin{proof}
+We use Hahn-Banach Theorem. From here we get
+\[\sup_{y\in C}\langle s,y\rangle < \langle s,z\rangle = \|s\|\|z\|\cot \alpha.\]
+Since $\overline{C}\neq\R^n$, then $\exists\{x^k\}_{k\geq 0},\ x^k\not\in \bar C$ such that $x^k\to x$. Now, by the Hahn-Banach Theorem, for each $k\in\N$ there is an $s^k\in\R^n$ such that 
+\[
+\langle s^k,x^k\rangle  > \langle s^k,y\rangle,
+\]
+without loss of generality we scale to get $\|s^k\|=1$, then $\exists s_{k_j}\to s\neq 0$, since $\|s\|=1$, and defining $r\deff s^Tx$, we have 
+\[
+r=\langle s,x\rangle \geq \langle s,y\rangle,\ \forall y\in C.
+\]
+\begin{figure}[H]
+    \centering
+    \SupportingHyperplaneFigure
+    \caption{Separation of a point from a convex set.}
+    \label{fig:supporting-hyperplane}
+\end{figure}
+\end{proof}
+\begin{definition}[Affine minor]\label[definition]{def:affine-minor}
+Given a function $g:\R^n\to\R$  affine linear $g(x) = b + s^Tx$, with $s\in\R^n,\ b\in\R^n$ is called an affine minor of $f$ if $f(x)\geq g(x), \ \forall x\in\R^n$.
+\end{definition} 
+\begin{lemma}\label[lemma]{lem:simplex}
+Let $C\subset\R^n$ be convex with $\operatorname{int}(C)
+\neq\varnothing$. Then, for each $z\in\operatorname{int}(C)$,
+there exist $v^0,\ldots,v^n\in C$ such that
+\[
+z\in\operatorname{int}
+\big(\operatorname{co}\{v^0,\ldots,v^n\}\big).
+\]
+\end{lemma}
+
+\begin{proof}
+We only sketch the proof.
+Since $z\in\operatorname{int}(C)$, we can construct
+a sufficiently small simplex with vertices
+$v^0,\ldots,v^n\in C$, such that
+\[
+z=\frac{1}{n+1}\sum_{i=0}^n v^i,
+\qquad
+v^i-v^0=\delta e^i,\quad i=1,\ldots,n.
+\]
+Since the vectors $v^i-v^0$ form a basis of $\R^n$,
+any perturbation $x\in\R^n$ can be written as
+\[
+x=\sum_{i=1}^n\alpha_i(x)(v^i-v^0),
+\]
+where the $\alpha_i$ are continuous linear mappings.
+Consequently,
+\[
+z+x=
+\left(\frac{1}{n+1}-\sum_{i=1}^n\alpha_i(x)\right)v^0
++\sum_{i=1}^n
+\left(\frac{1}{n+1}+\alpha_i(x)\right)v^i.
+\]
+For sufficiently small $\|x\|$, all coefficients
+are positive and sum to one. Hence, there exists
+$\varepsilon>0$ such that
+\[
+B(z,\varepsilon)\subseteq
+\operatorname{co}\{v^0,\ldots,v^n\}\subseteq C.
+\]
+\end{proof}
+\begin{theorem}\label{thm:local-upper-bound}
+Let $f\in\mathrm{Conv}\R^n$ and locally bounded from above on $\mathrm{int}(\mathrm{dom}(f))$, meaning
+\[
+\forall z\in \mathrm{int}(\mathrm{dom}f), \ \exists \delta =\delta(z)>0, \ M=M(z)\in\R\ \mathrm{s.t.}\ f(x) \leq M \forall x\in B(z,\delta).
+\]
+\end{theorem}
+\begin{proof}
+Let $z\in\operatorname{int}(\operatorname{dom}f)$.
+By \cref{lem:simplex}, there exist
+$v^0,\ldots,v^n\in\operatorname{dom}f$ such that
+\[
+z\in\operatorname{int}
+\big(\operatorname{co}\{v^0,\ldots,v^n\}\big).
+\]
+We choose $\delta=\delta(z)>0$ sufficiently small such that
+\[
+B(z,\delta)\subseteq
+\operatorname{int}\big(\operatorname{co}\{v^0,\ldots,v^n\}\big)
+\subseteq\operatorname{dom}f.
+\]
+Then, for every $x\in B(z,\delta)$, we can write
+\[
+x=\sum_{i=0}^n\alpha_i v^i,
+\qquad \alpha_i\geq 0,\qquad \sum_{i=0}^n\alpha_i=1.
+\]
+By convexity of $f$,
+\[
+f(x)\leq\sum_{i=0}^n\alpha_i f(v^i)
+\leq M\sum_{i=0}^n\alpha_i=M,
+\qquad
+M\deff\max_{0\leq i\leq n}f(v^i).
+\]
+\end{proof}
+\begin{theorem}[Existence of affine minors]\label{thm:affine-minors} Let $f\in\mathrm{Conv}\R^n$ and $z\in\mathrm{int(dom}f)$. Then there is $s\in\R^n$ such that
+\[
+f(x) \geq f(z) +s^T(x-z), \ \forall x\in\mathrm{dom}f.
+\]
+\end{theorem}
+\begin{proof}
+$\exists \delta >0,\ M\in\R$ such that $f(x)\leq M,\ \forall x \in B(z,\delta)$, we consider the set
+\[
+E\deff \{(x,r)\in\R^n\times\R\ : \ x\in B(z,d), r>M\} \subset \mathrm{epi}(f)
+\]
+note that $E$ is open and nonempty, therefore $E\subset \mathrm{int(epi}(f)) \neq\varnothing$. This means we can apply \cref{lem:supporting-hyperplane}, which gives us a supporting hyperplane in $(z,f(z))\in \partial\mathrm{epi}(f)$ by definition of the epigraph.
+
+\[
+\exists \underbrace{(s,\alpha}_{\neq  (0,0)} \in \R^n\times\R,\ \mathrm{s.t.}\ \langle s,t\rangle +\alpha r \leq \langle s,z\rangle +\alpha f(z), \ \forall x\in\mathrm{epi}(f).
+\]
+Now if $f(z)=0,\ x\deff z,\ r=1 \implies \alpha\leq 0$. 
+
+If $f(z)>0,\ x\deff z,\ r=2f(z)\implies \alpha\leq 0$.
+
+Lastly, if $f(z)<0,\ x\deff z,\ r=0 \implies \alpha\leq 0$.
+
+Since $z\in\mathrm{int(dom}f)\implies \exists \delta>0$ with $z+\eps s\in\mathrm{dom}f,\ \forall \eps\in(0,\delta)$.
+\[
+\langle x,s\rangle+\alpha f(x) = \langle s,z\rangle +\delta\|s\|^2+\alpha f(z+\delta s)\leq \langle s,z\rangle +\alpha f(z+\delta s)
+\]
+\[
+\implies \|s\|^2 \leq \alpha(f(z)-f(z+\alpha s)) \implies \alpha \neq 0
+\]
+This means $\alpha<0$, so wlog we take $\alpha=-1$ and $r=f(x)$ and we get
+\[
+f(x)\geq \langle s,x\rangle \langle s,z\rangle +f(z), \ \forall x\in\mathrm{dom}f.
+\]
+\end{proof}
+This means that every $f\in\mathrm{Conv}\R^n$ is locally bounded from above (and below) in the interior of its domain. We now prove a final property of convex functions that will be incredibly relevant.
+\begin{proposition}\label[proposition]{prop:local-lipschitz}
+Let $f\in\mathrm{Conv}\R^n,\ z\in\mathrm{int(dom}f)$, then $f$ is locally Lipschitz continuous. 
+\end{proposition}
+\begin{proof}
+From what we have already proved we know that $f$ is locally bounded:
+\[
+m(\delta)\leq f(x)\leq M(\delta),\ \forall x\in B(z,2\delta).
+\]
+Let $x,y\in B(z,\delta)$ with $x\neq y$. And define
+\[
+v\deff y+\delta\frac{x-y}{\|y-x\|}, \ \alpha\deff\frac{\|y-x\|}{\delta + \|y-x\|}\in (0,1) .
+\]
+Note $y=x+\alpha(v-x)$ and
+\[
+\|v-z\|\leq \|v-y\|+\|y-z\|\leq \delta+\delta\leq 2\delta
+\]
+Now
+\[
+|f(y)-f(x)| =|f(x+\alpha(v-x))-f(x)|\leq |\alpha f(v) +(1-\alpha)f(x) -f(x)| \]\[=\alpha(f(v)-f(x)) \leq \alpha(M-m)\leq \|x-y\|\frac{M-m}{\delta}
+\]
+So $f$ is locally Lipschitz with local constant 
+\[
+L(\delta) \deff \frac{M(\delta)-m(\delta)}{\delta}.
+\]
+\end{proof}
+This has several implications we will see later. But to start, local Lipschitz implies continuity and almost everywhere differentiability. Meaning all convex functions are continuous and a.e. differentiable in the \emph{interior} of the domain.
+
+\begin{example}[Convex but not continuous on the boundary]\label[example]{ex:boundary-discontinuity}
+Define $f:[-1,1]\to\R$ by
+\[
+f(x)=
+\begin{cases}
+x^2, & -1<x<1,\\[1mm]
+2, & x=\pm 1.
+\end{cases}
+\]
+Then $f$ is convex on $[-1,1]$, but it is not continuous at the
+boundary points $x=\pm1$.
+
+Indeed, on $(-1,1)$ the function coincides with the convex function
+$x\mapsto x^2$. At the endpoints we only raise the values from $1$
+to $2$, which preserves convexity. More precisely, for every
+$x,y\in[-1,1]$ and $\lambda\in[0,1]$,
+\[
+f(\lambda x+(1-\lambda)y)
+\leq \lambda x^2+(1-\lambda)y^2
+\leq \lambda f(x)+(1-\lambda)f(y).
+\]
+This illustrates the general fact that a convex function is always
+continuous on $\operatorname{int}(\operatorname{dom}f)$, but it may
+fail to be continuous at boundary points.
+\end{example}
+\begin{figure}[H]
+    \centering
+    \BoundaryConvexExampleFigure
+    \caption{A convex function which is continuous in the interior of its domain, but discontinuous at the boundary.}
+    \label{fig:boundary-convex}
+\end{figure}
+
+\subsection{Subdifferentials and subgradients}\label{subsec:subgradients}
+
+The $s$ vectors defining the affine minors in the previous subsection will somehow fill in the role the gradient had in the variational inequality.
+
+\begin{definition}[Subgradient]\label[definition]{def:subgradient}
+Given a $f\in\mathrm{Conv}\R^n$, we say that $s\in\R^n$ is a subgradient of $f$ at $x$ if and only if
+\[
+f(z) \geq f(x) + \langle s,z-x\rangle, \ \forall z.
+\]
+\end{definition}
+\begin{definition}[Subdifferential]\label[definition]{def:subdifferential}
+The set of all subgradients at $x$ is noted $\partial f(x)$, and we call it the subdifferential of $f$ at $x$.
+\end{definition}
+Recall that for convex functions that were smooth we could characterize them by the fact that they were supported by their tangent hyperplanes. 
+\[f \in \mathrm{Conv}\R^n \iff \nabla f(x)^Tx-f(x) \geq \nabla f(x)^Ty-f(y), \ \forall x,y\in C\]
+this is precisely what we have asked our subgradients to satisfy, hence we can see them as a generalization of gradients. Moreover, this means that for smooth and convex the usual gradient is always a subgradient.
+\begin{definition}[Difference quotient]\label[definition]{def:difference-quotient} 
+The difference quotient of $f$ in $x\in\mathrm{int(dom}f)$ and $d\in\R^n$ is
+\[
+q(t)\deff \frac{f(x+td)-f(x)}{t},\ t>0.
+\] 
+\end{definition}
+\begin{lemma}\label[lemma]{lem:quotient-monotone}
+$q$ is well defined on $(0,\delta)$ for some $\delta$ small enough. $q$ is monotone increasing.
+\end{lemma}
+\begin{proof}
+Let $0<t_1<t_2$. If $x+t_2d\not\in\mathrm{dom}f\implies q(t_2) = \infty \geq q(t_1)$.
+
+In the case $x+t_2d\in\mathrm{dom}f\implies x+t_1d\in\mathrm{dom}f$, since $f$ is convex and so is the domain.
+\[
+x+t_1d = \underbrace{\frac{t_1}{t_2}}_{\eqcolon\alpha<1}(x+t_2d) + (1-\frac{t_1}{t_2})x.
+\]
+By convexity of $f$
+\[
+f(x+t_1d)\leq \alpha f(x+t_2d) + (1-\alpha)f(x)
+\]
+\[\implies f(x+t_1d)-f(x) \leq \alpha(f(x+t_2d)-f(x)) \implies q(t_1)\leq q(t_2)\]
+\end{proof}
+Now we are interested in studying the limit as $t\to 0^+$, for which we also need boundedness.
+\begin{lemma}\label[lemma]{lem:quotient-bounded}
+$q(t)$ is bounded in a neighbourhood of $0^+$.
+\end{lemma}
+\begin{proof}
+For every $t\in\left(0,\frac{\delta}{\|d\|}\right)$,
+we have $x+td\in B(x,\delta)$. Hence, by local Lipschitz continuity,
+\[
+|q(t)|
+=\left|\frac{f(x+td)-f(x)}{t}\right|
+\leq \frac{L}{t}\|x+td-x\|
+=L\|d\|.
+\]
+\end{proof}
+\begin{definition}[Directional derivative]\label[definition]{def:directional-derivative}
+Given $f$ we define its directional derivative in $x$ along direction $d$ as
+\[
+f(x;d)\deff \lim_{t\to 0}\frac{f(x+td)-f(x)}{t}
+\]
+\end{definition}
+\begin{corollary}\label[corollary]{cor:directional-derivative}
+It immediately follows that if $f\in\mathrm{Conv}\R^n$ and $x\in\mathrm{int(dom}f)$ then there exists the directional derivative $f'(x;d)$ for all $d\in\R^n$. This directional derivative can be characterized as
+\[
+f'(x;d) = \inf_{t>0}q(t).
+\]
+\end{corollary}
+We next establish several properties of the directional derivative. We begin with the relevant definitions.
+\begin{definition}[Positive homogeneity]\label[definition]{def:positive-homogeneity}
+We say $g:\R^n\to\R$ with domain $\R^n$ is positive homogeneous if 
+\[g(\lambda d)=\lambda g(d),\ \forall d\in\R^n, \text{ and }\forall \lambda>0.\]
+\end{definition}
+\begin{definition}[Subadditivity]\label[definition]{def:subadditivity}
+We say $g:\R^n\to\R$ with domain $\R^n$ is subadditive if 
+\[g(d_1+d_2)\leq\  g(d_1) + g(d_2) ,\ \forall d_1,d_2\in\R^n.\]
+\end{definition}
+\begin{definition}[Globally bounded]\label[definition]{def:global-bound}
+We say $g:\R^n\to\R$ with domain $\R^n$ is globally bounded by $L$ if 
+\[g(d)\leq L\|d\| ,\ \forall d\in\R^n.\]
+\end{definition}
+\begin{lemma}\label[lemma]{lem:sublinear}
+Let $f$ be a positive homogeneous function, $f:\R^n\to\R$. Then $f$ is convex $\iff$ it is subadditive.
+\end{lemma}
+\begin{proof}
+$\boxed{\ \Rightarrow\ }$ Let $x_1,x_2$ arbitrary then $g((x_1+x_2)/2) \leq (g(x_1)+g(x_2))/2$ by convexity, hence
+\[
+g(x_1+x_2) \overset{\text{p.h.}}{=} \frac{1}{2}g(\frac{x_1+x_2}{2}) \leq g(x_1)+g(x_2).
+\] 
+$\boxed{\ \Leftarrow\ }$ Let $x_1,x_2$ arbitrary and $\alpha_1,\alpha_2\in(0,1)$ arbitrary.
+\[
+g(\alpha_1x_1+\alpha_2x_2) \overset{\text{subad.}}{\leq} g(\alpha_1x_1)+g(\alpha_2x_2)\overset{\text{p.h.}}{=}\alpha_1g(x_1)+\alpha_2g(x_2).
+\]
+Which gives convexity.
+\end{proof}
+\begin{theorem}\label{thm:directional-sublinear}
+Let $f$ be convex and $x\in\mathrm{int}(\mathrm{dom}f)$. Then
+$f'(x,\cdot)$ is sublinear and bounded by the local Lipschitz 
+constant $L(x)$, i.e.,
+\[
+|f'(x;d)|\leq L(x)\|d\|,
+\qquad \forall d\in\R^n.
+\]
+\end{theorem}
+
+\begin{proof}
+\underline{Convexity.}
+Let $d_1,d_2\in\R^n$ and $\alpha_1,\alpha_2\geq 0$ 
+with $\alpha_1+\alpha_2=1$. Since 
+$x\in\mathrm{int}(\mathrm{dom}f)$, for sufficiently small $t>0$,
+\[
+x+td_1,\quad x+td_2,\quad 
+x+t(\alpha_1d_1+\alpha_2d_2)\in\mathrm{dom}f.
+\]
+By convexity of $f$,
+\begin{align*}
+&f(x+t(\alpha_1d_1+\alpha_2d_2))-f(x)\\
+&=f(\alpha_1(x+td_1)+\alpha_2(x+td_2))
+-\alpha_1f(x)-\alpha_2f(x)\\
+&\leq \alpha_1(f(x+td_1)-f(x))
++\alpha_2(f(x+td_2)-f(x)).
+\end{align*}
+Dividing by $t>0$ yields
+\[
+\frac{f(x+t(\alpha_1d_1+\alpha_2d_2))-f(x)}{t}
+\leq
+\alpha_1\frac{f(x+td_1)-f(x)}{t}
++\alpha_2\frac{f(x+td_2)-f(x)}{t}.
+\]
+Taking the limit as $t\downarrow 0$, we obtain
+\[
+f'(x;\alpha_1d_1+\alpha_2d_2)
+\leq \alpha_1 f'(x;d_1)+\alpha_2 f'(x;d_2).
+\]
+
+\medskip
+\underline{Positive homogeneity.}
+For any $\lambda>0$, setting $\tau=\lambda t$,
+\begin{align*}
+f'(x;\lambda d)
+&=\lim_{t\downarrow 0}\frac{f(x+t\lambda d)-f(x)}{t}\\
+&=\lambda\lim_{\tau\downarrow 0}
+\frac{f(x+\tau d)-f(x)}{\tau}\\
+&=\lambda f'(x;d).
+\end{align*}
+The case $\lambda=0$ follows directly from $f'(x;0)=0$.
+
+Hence, $f'(x,\cdot)$ is sublinear.
+
+\medskip
+\underline{Boundedness.}
+By local Lipschitz continuity of $f$ at $x$,
+\begin{align*}
+|f'(x;d)|
+&=\left|\lim_{t\downarrow 0}
+\frac{f(x+td)-f(x)}{t}\right|\\
+&=\lim_{t\downarrow 0}\frac{|f(x+td)-f(x)|}{t}\\
+&\leq \lim_{t\downarrow 0}\frac{L(x)t\|d\|}{t}\\
+&=L(x)\|d\|.
+\end{align*}
+\end{proof}
+We now turn to the relation between directional derivatives and subdifferentials.
+\begin{theorem}\label{thm:subdifferential-characterization}
+We can characterize the subdifferential in terms of directional derivatives.
+\[
+\partial f(x) = \left\{ s\in\R^n : \langle s,d\rangle \leq f'(x;d),\ \forall d\in\R^n\right\}.
+\]
+\end{theorem}
+\begin{proof}
+$\boxed{\ \subset \ }$ Let $s\in\partial f(x)$ arbitrary $\implies f(x+td)\geq f(x) +ts^Td,\ \forall t\geq0$
+\[
+\implies \frac{f(x+td)-f(x)}{t}\geq s^Td
+\]
+It suffices to take limit $t\downarrow 0$ to get $f'(x,d)\geq s^Td$.
+
+$\boxed{\ \supset \ }$ Let $s\in\R^n$ such that $s^Td\leq f'(x;d), \ \forall d\in\R^n$
+\[
+\implies s^Td\leq f'(x;d) = \inf_{t>0} \frac{f(x+td)-f(x)}{t}
+\]
+From here take $x+d\in\mathrm{dom}f, \ f(x+d)\geq f(x)+s^Td$ and choose $t=1$, then
+\[
+d\deff y-x \implies f(y) \geq f(x)+s^T(y-x),
+\]
+since $y\in\R^n$ is arbitrary then $s\in\partial f(x)$. 
+\end{proof}
+\begin{theorem}\label{thm:support-function}
+Let $f\in\mathrm{Conv}\R^n$, it holds that
+\[
+f'(x;d) = \max_{s\in\partial f(x)}s^Td, \ \forall d\in\R^n. 
+\]
+\end{theorem}
+\begin{proof}
+The last theorems imply that 
+\[
+f'(x;d)\geq s^Td,\ \forall s\in\partial f(x) \implies f'(x;d) \geq \sup_{s\in\partial f(x)}s^Td. 
+\]
+Now the idea is to show that $\exists s_d\in \partial f(x)$ such that $s_d^T = f(x;d)$. Now, by the previous theorems, fixing $x$ we have that $f(x;\dot)$ is convex itself and with domain $\R^n$. This means the subdifferential of the directional derivative is not empty. 
+\[
+\exists s_d\in\R^n | f'(x;y) \geq f'(x;d) + s_d^T(y-d),\ \forall y\in\R^n.
+\]  
+Choosing $y=0$ we get $s^T_dd\geq f'(x;d)$, while $y=2d$ gives $s_d^Td\leq f'(x;d)$. Meaning $s_d^Td=f'(x;d)$, so we rewrite the inequality as
+\[
+f'(x;y) \geq s_d^Ty, \forall y\in\R^n \implies s_d\in\partial f(x).
+\]
+\end{proof}
+\begin{remark}\label[remark]{rem:subdifferential-compact}
+Let $f$ convex, $x\in\mathrm{int(dom}f) \implies \partial f(x)$ is nonempty convex and compact.
+\end{remark}
+\begin{theorem}[Linearity of the subdifferential]\label{thm:subdifferential-linearity}
+Let $f_1,f_2:\R^n\to\R$ be convex functions and
+$t_1,t_2\geq 0$. Then
+\[
+\partial(t_1f_1+t_2f_2)(x)
+=t_1\partial f_1(x)+t_2\partial f_2(x),
+\qquad \forall x\in\R^n.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $f=t_1f_1+t_2f_2$. Observe that
+\[
+f'(x;d)=t_1f_1'(x;d)+t_2f_2'(x;d).
+\]
+
+\noindent$\boxed{\ \supseteq\ }$
+Let $s_i\in\partial f_i(x)$, $i=1,2$. Then, for every
+$d\in\R^n$,
+\[
+(t_1s_1+t_2s_2)^Td
+\leq t_1f_1'(x;d)+t_2f_2'(x;d)
+=f'(x;d).
+\]
+Hence, $t_1s_1+t_2s_2\in\partial f(x)$.
+
+\medskip
+\noindent$\boxed{\ \subseteq\ }$
+We proceed by contradiction. Assume that there exists
+$\bar s\in\partial f(x)$ such that
+\[
+\bar s\notin F\deff
+t_1\partial f_1(x)+t_2\partial f_2(x).
+\]
+Since $F$ is nonempty, convex and compact, by the
+Hahn--Banach separation theorem there exists
+$d\in\R^n\setminus\{0\}$ such that
+\[
+\bar s^Td>\max_{s\in F}s^Td.
+\]
+Consequently,
+\begin{align*}
+f'(x;d)
+&\geq \bar s^Td\\
+&>\max_{s\in F}s^Td\\
+&=t_1\max_{s_1\in\partial f_1(x)}s_1^Td
+ +t_2\max_{s_2\in\partial f_2(x)}s_2^Td\\
+&=t_1f_1'(x;d)+t_2f_2'(x;d)\\
+&=f'(x;d),
+\end{align*}
+which is a contradiction.
+\end{proof}
+\begin{example}[Linear regression]\label[example]{ex:regression}
+Given observations $(\xi_i,\eta_i)_{i=1}^n$, we wish to
+determine the coefficients $x_1,x_2\in\R$ of the affine model
+\[
+\hat{\eta}(\xi)=x_2\xi+x_1
+\]
+by minimizing the approximation error. Depending on how we
+measure this error, different optimization problems arise.
+
+\medskip
+\noindent\textbf{Least squares.}
+Consider
+\[
+\min_{x\in\R^2} f(x)
+\deff \frac{1}{2}\sum_{i=1}^n
+(x_2\xi_i+x_1-\eta_i)^2.
+\]
+Equivalently, we can write
+\[
+f(x)=\frac{1}{2}\|Ax-b\|_2^2,
+\qquad
+A=\begin{pmatrix}
+1 & \xi_1\\
+\vdots & \vdots\\
+1 & \xi_n
+\end{pmatrix},
+\qquad
+b=\begin{pmatrix}
+\eta_1\\
+\vdots\\
+\eta_n
+\end{pmatrix}.
+\]
+Since $f$ is convex and differentiable, $\bar x$ is a
+global minimizer if and only if
+\[
+\nabla f(\bar x)=A^T(A\bar x-b)=0,
+\]
+which yields the normal equations
+\[
+A^TA\bar x=A^Tb.
+\]
+
+\medskip
+\noindent\textbf{Least absolute deviations ($\ell^1$-norm).}
+\[
+\min_{x\in\R^2} f_1(x)
+\deff\sum_{i=1}^n|x_2\xi_i+x_1-\eta_i|
+=\|Ax-b\|_1.
+\]
+
+\medskip
+\noindent\textbf{Minimax regression ($\ell^\infty$-norm).}
+\[
+\min_{x\in\R^2} f_\infty(x)
+\deff\max_{1\leq i\leq n}|x_2\xi_i+x_1-\eta_i|
+=\|Ax-b\|_\infty.
+\]
+
+The latter two are also convex optimization problems.
+However, we have lost differentiability and must therefore
+use the generalized optimality condition
+\[
+0\in\partial f(\bar x).
+\]
+\end{example}
+
+Let $f:\R^n\to\R$ be convex and not necessarily differentiable.
+Consider the optimization problem
+\begin{equation}\label{eq:unconstrained-nonsmooth}
+    \min_{x\in\R^n} f(x).
+\end{equation}
+Recall that $\bar x$ solves \eqref{eq:unconstrained-nonsmooth}
+if and only if
+\[
+f'(\bar x;x-\bar x)\geq 0,
+\qquad \forall x\in\R^n.
+\]
+
+In the proofs for smooth optimization problems, only directional
+derivatives were needed, which also exist in the convex nonsmooth
+setting. We can therefore exploit the subdifferential to rewrite
+the optimality conditions.
+
+\begin{theorem}\label{thm:unconstrained-optimality}
+Let $f:\R^n\to\R$ be convex. The following are equivalent:
+\begin{enumerate}
+    \item[(i)] $\bar x$ solves
+    \eqref{eq:unconstrained-nonsmooth}.
+    \item[(ii)] $f'(\bar x;x-\bar x)\geq 0$,
+    $\forall x\in\R^n$.
+    \item[(iii)] $0\in\partial f(\bar x)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The equivalence between (ii) and (iii) follows from
+\[
+f'(\bar x;x-\bar x)\geq 0,\quad \forall x\in\R^n
+\iff
+f'(\bar x;d)\geq 0,\quad \forall d\in\R^n,
+\]
+and the characterization of the subdifferential in terms of
+directional derivatives.
+
+For (i)$\iff$(iii), by definition,
+\begin{align*}
+\bar x\text{ is optimal}
+&\iff f(x)\geq f(\bar x),
+    \quad \forall x\in\R^n\\
+&\iff f(x)\geq f(\bar x)+0^T(x-\bar x),
+    \quad \forall x\in\R^n\\
+&\iff 0\in\partial f(\bar x).
+\end{align*}
+\end{proof}
+
+
+\subsection{Constrained convex nonsmooth optimization}\label{subsec:constrained-convex}
+
+Recall that in the case of constrained optimization, the
+variational inequality only needs to hold for directions
+of the form $x-\bar x$, where $x\in\Xad$. In the smooth setting,
+\begin{align*}
+&\nabla f(\bar x)^T(x-\bar x)\geq 0,
+    \quad \forall x\in\Xad\\
+\iff\;&
+\nabla f(\bar x)^Td\geq 0,
+    \quad \forall d\in K(\Xad,\bar x)\\
+\iff\;&
+-\nabla f(\bar x)\in K(\Xad,\bar x)^*
+=N(\Xad,\bar x).
+\end{align*}
+
+Consider now the constrained optimization problem
+\begin{equation}\label{eq:constrained-nonsmooth}
+    \min_{x\in\Xad} f(x),
+\end{equation}
+where $f:\R^n\to\R$ is convex and $\Xad\subseteq\R^n$
+is a nonempty convex set.
+
+\begin{theorem}\label{thm:constrained-optimality}
+Let $\bar x\in\Xad$. The following are equivalent:
+\begin{enumerate}
+    \item[(i)] $\bar x$ solves
+    \eqref{eq:constrained-nonsmooth}.
+
+    \item[(ii)] $f'(\bar x;x-\bar x)\geq 0$,
+    $\forall x\in\Xad$.
+
+    \item[(iii)] $f'(\bar x;d)\geq 0$,
+    $\forall d\in K(\Xad,\bar x)$.
+
+    \item[(iv)] There exists $s\in\partial f(\bar x)$
+    such that $-s\in N(\Xad,\bar x)$.
+
+    \item[(v)] $0\in\partial f(\bar x)+N(\Xad,\bar x)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}\label[remark]{rem:unconstrained-special-case}
+In the unconstrained case,
+$N(\R^n,\bar x)=\{0\}$, so condition (v) reduces to
+$0\in\partial f(\bar x)$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:constrained-optimality}]
+The equivalence (i)$\iff$(ii) follows as in the smooth
+case, using convexity and directional derivatives.
+
+The equivalence (ii)$\iff$(iii) follows immediately from
+the positive homogeneity of the directional derivative.
+
+Moreover, (iv)$\iff$(v) follows directly from the
+definition of the sum of sets. It remains to show
+(iii)$\implies$(v) and (iv)$\implies$(iii).
+
+\medskip
+\noindent\textbf{(iii)$\implies$(v).}
+Assume, by contradiction, that
+\[
+0\notin F\deff\partial f(\bar x)+N(\Xad,\bar x).
+\]
+Since $\partial f(\bar x)$ is convex and compact, and
+$N(\Xad,\bar x)$ is a closed convex cone, $F$ is closed
+and convex.
+
+By the Hahn--Banach separation theorem, there exists
+$d\in\R^n$ such that
+\begin{align*}
+0=0^Td
+&>\sup_{s\in F}s^Td\\
+&=\max_{s_1\in\partial f(\bar x)}s_1^Td
++\sup_{s_2\in N(\Xad,\bar x)}s_2^Td.
+\end{align*}
+
+Suppose that $d\notin\operatorname{cl}(K(\Xad,\bar x))$.
+Then, by \cref{lem:polar-supremum},
+\[
+\sup_{s_2\in N(\Xad,\bar x)}s_2^Td=+\infty,
+\]
+which is a contradiction. Hence,
+\[
+d\in\operatorname{cl}(K(\Xad,\bar x)).
+\]
+Again, by \cref{lem:polar-supremum},
+\[
+\sup_{s_2\in N(\Xad,\bar x)}s_2^Td=0.
+\]
+Consequently,
+\[
+0>\max_{s_1\in\partial f(\bar x)}s_1^Td
+=f'(\bar x;d),
+\]
+which contradicts (iii), since $f'(\bar x;\cdot)$ is
+continuous and thus nonnegative on
+$\operatorname{cl}(K(\Xad,\bar x))$.
+
+\medskip
+\noindent\textbf{(iv)$\implies$(iii).}
+Let $s\in\partial f(\bar x)$ be such that
+\[
+-s\in N(\Xad,\bar x)=K(\Xad,\bar x)^*.
+\]
+Then
+\begin{align*}
+-s^Td\leq 0,\quad \forall d\in K(\Xad,\bar x)
+\iff
+s^Td\geq 0,\quad \forall d\in K(\Xad,\bar x).
+\end{align*}
+Therefore, for every $d\in K(\Xad,\bar x)$,
+\[
+0\leq s^Td
+\leq\max_{g\in\partial f(\bar x)}g^Td
+=f'(\bar x;d).
+\]
+\end{proof}
+
+
+\begin{lemma}\label[lemma]{lem:polar-supremum}
+Let $\Xad\subseteq\R^n$ be convex and $\bar x\in\Xad$.
+Then:
+\begin{enumerate}
+    \item[(i)]
+    \[
+    d\in\operatorname{cl}(K(\Xad,\bar x))
+    \iff
+    \max_{s\in N(\Xad,\bar x)}s^Td=0.
+    \]
+
+    \item[(ii)] If
+    $d\notin\operatorname{cl}(K(\Xad,\bar x))$, then
+    \[
+    \sup_{s\in N(\Xad,\bar x)}s^Td=+\infty.
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\noindent\textbf{(i) $\implies$.}
+Let $d\in\operatorname{cl}(K(\Xad,\bar x))$.
+Then there exist sequences $(y^k)_{k\in\N}\subseteq\Xad$
+and $(\alpha_k)_{k\in\N}\subseteq\R_+$ such that
+\[
+\lim_{k\to\infty}\alpha_k(y^k-\bar x)=d.
+\]
+For any $s\in N(\Xad,\bar x)=K(\Xad,\bar x)^*$,
+\[
+\alpha_k s^T(y^k-\bar x)\leq 0,
+\qquad \forall k\in\N.
+\]
+Taking the limit yields
+\[
+s^Td\leq 0,\qquad \forall s\in N(\Xad,\bar x).
+\]
+Since $0\in N(\Xad,\bar x)$, we conclude that
+\[
+\max_{s\in N(\Xad,\bar x)}s^Td=0.
+\]
+
+\medskip
+\noindent\textbf{(i) $\impliedby$.}
+Assume that
+\[
+\max_{s\in N(\Xad,\bar x)}s^Td=0,
+\]
+but $d\notin\operatorname{cl}(K(\Xad,\bar x))$.
+Since $\operatorname{cl}(K(\Xad,\bar x))$ is a closed
+convex cone, by the Hahn--Banach separation theorem
+there exists $\bar s\in\R^n$ such that
+\[
+\bar s^Td>0
+=\max_{y\in\operatorname{cl}(K(\Xad,\bar x))}
+\bar s^Ty.
+\]
+In particular,
+\[
+\bar s\in K(\Xad,\bar x)^*=N(\Xad,\bar x),
+\]
+which contradicts the assumption.
+
+\medskip
+\noindent\textbf{(ii).}
+If $d\notin\operatorname{cl}(K(\Xad,\bar x))$, the
+previous argument yields $\bar s\in N(\Xad,\bar x)$
+such that $\bar s^Td>0$. Since $N(\Xad,\bar x)$
+is a cone,
+\[
+\alpha\bar s\in N(\Xad,\bar x),
+\qquad \forall\alpha>0.
+\]
+Letting $\alpha\to+\infty$, we obtain
+\[
+\sup_{s\in N(\Xad,\bar x)}s^Td=+\infty.
+\]
+\end{proof}
+
+
+\begin{example}[Linear equality and inequality constraints]\label[example]{ex:linear-nonsmooth}
+Consider the optimization problem
+\begin{equation}\label{eq:linear-constrained-nonsmooth}
+\begin{aligned}
+    \min_{x\in\R^n}\quad & f(x)\\
+    \text{s.t.}\quad & Ax-b=0,\\
+    & Gx-r\leq 0,
+\end{aligned}
+\end{equation}
+where $f:\R^n\to\R$ is convex and
+\[
+A\in\R^{m\times n},\quad b\in\R^m,
+\qquad
+G\in\R^{p\times n},\quad r\in\R^p.
+\]
+
+Denote by $\mathcal{J}(\bar x)$ the set of active inequality
+constraints at $\bar x$, i.e.,
+\[
+\mathcal{J}(\bar x)=\{j:g_j^T\bar x-r_j=0\}.
+\]
+Then
+\[
+K(\Xad,\bar x)
+=\{d\in\R^n:Ad=0,\ g_j^Td\leq 0,\
+j\in \mathcal{J}(\bar x)\}.
+\]
+Moreover, denoting the rows of $A$ and $G$ by
+$(a^i)^T$ and $(g^j)^T$, respectively, we have
+\[
+N(\Xad,\bar x)=N(A,G,\bar x)
+=\left\{
+\sum_{i=1}^m\mu_i a^i
++\sum_{j\in \mathcal{J}(\bar x)}\lambda_j g^j:
+\mu_i\in\R,\ \lambda_j\geq 0
+\right\}.
+\]
+
+In the smooth setting,
+\[
+-\nabla f(\bar x)\in N(\Xad,\bar x)
+\]
+if and only if there exist $\bar\mu\in\R^m$ and
+$\bar\lambda\in\R_+^p$ such that
+\[
+0=\nabla f(\bar x)
++\sum_{i=1}^m\bar\mu_i a^i
++\sum_{j\in \mathcal{J}(\bar x)}\bar\lambda_j g^j,
+\]
+which is precisely the Lagrange multiplier condition.
+\end{example}
+
+\begin{theorem}\label{thm:sub-kkt-linear}
+Let $\bar x\in\Xad$. Then $\bar x$ solves
+\eqref{eq:linear-constrained-nonsmooth} if and only if
+there exist $\bar\mu\in\R^m$ and $\bar\lambda\in\R^p$
+such that
+\begin{align*}
+0&\in\partial f(\bar x)+A^T\bar\mu+G^T\bar\lambda,\\
+\bar\lambda_i&\geq 0,
+    \qquad i=1,\ldots,p,\\
+\bar\lambda_i(g_i^T\bar x-r_i)&=0,
+    \qquad i=1,\ldots,p.
+\end{align*}
+\end{theorem}
+Finally, the constraints are unchanged. The results concerning constraint qualifications therefore continue to hold when the gradient is replaced by the subdifferential. If a CQ holds, the sub-KKT conditions for minimizers are
+\begin{subequations}\label{eq:sub-kkt}
+\begin{align}
+	\partial f(\x) + \overline{\mu}\nabla h(\x)+\overline{\lambda}\nabla g(\x) &\ni 0 \label{eq:sub-kkt-stationarity}\\
+    h(\x) &= 0 \label{eq:sub-kkt-equality}\\
+    g(\x) &\leq 0 \label{eq:sub-kkt-inequality}\\
+    \overline{\mu}\in\R^m,\ \overline{\lambda}\in\R^p_+,\ \langle g(\x),\overline\lambda \rangle &= 0. \label{eq:sub-kkt-slackness}
+\end{align}
+\end{subequations}
+\FloatBarrier
+\section{Descent methods for unconstrained minimization}\label{sec:descent}
+
+Consider the unconstrained optimization problem
+\begin{equation}\label{eq:descent-problem}
+    \min_{x\in\R^n} f(x),
+\end{equation}
+where $f:\R^n\to\R$ is convex.
+
+Starting from an initial point $x^0\in\R^n$, we construct
+a sequence $(x^k)_{k\geq 0}$ of the form
+\[
+x^{k+1}=x^k+\sigma_kd^k,
+\]
+where $d^k$ is a descent direction and $\sigma_k>0$ is
+the step size, such that
+\[
+f(x^{k+1})<f(x^k),\qquad \forall k\geq 0.
+\]
+
+If $f$ is differentiable, we can construct such a sequence
+using the gradient. Indeed, $d^k$ is a descent direction if
+\[
+\nabla f(x^k)^Td^k<0,
+\]
+i.e., if the angle between $\nabla f(x^k)$ and $d^k$
+is strictly greater than $90^\circ$.
+
+By differentiability,
+\begin{align*}
+f(x^{k+1})
+&=f(x^k)+\nabla f(x^k)^T(x^{k+1}-x^k)
++o(\|x^{k+1}-x^k\|)\\
+&=f(x^k)+\sigma_k\nabla f(x^k)^Td^k
++o(\sigma_k\|d^k\|).
+\end{align*}
+Hence, for a sufficiently small step size $\sigma_k$,
+we obtain $f(x^{k+1})<f(x^k)$.
+
+\medskip
+\noindent\textbf{What might fail?}
+
+The descent directions $d^k$ may become almost orthogonal
+to the gradient, so that
+\[
+\nabla f(x^k)^Td^k\longrightarrow 0
+\]
+too quickly, even though the gradient does not vanish.
+
+This motivates the \emph{angle condition}: there exists
+$c>0$ such that
+\[
+-\nabla f(x^k)^Td^k
+\geq c\|\nabla f(x^k)\|\|d^k\|,
+\qquad \forall k\geq 0.
+\]
+
+On the other hand, even with suitable descent directions,
+the step sizes $\sigma_k$ might converge to zero too quickly.
+
+\begin{example}[Insufficient step sizes]\label[example]{ex:insufficient-step}
+Consider
+\[
+\min_{x\in\R} f(x)=x^2,
+\]
+with $x^0=1$ and unique minimizer $\bar x=0$.
+
+Choose
+\[
+d^k=-1,\qquad
+\sigma_k=\left(\frac12\right)^{k+2}.
+\]
+Then
+\[
+x^{k+1}=x^k-\left(\frac12\right)^{k+2},
+\]
+and consequently
+\[
+x^k=1-\sum_{j=0}^{k-1}\left(\frac12\right)^{j+2}
+=\frac12+\frac{1}{2^{k+1}}
+\longrightarrow\frac12\neq\bar x.
+\]
+Although $f(x^{k+1})<f(x^k)$ for every $k$, the sequence
+does not converge to the minimizer.
+
+\begin{figure}[H]
+    \centering
+    \InsufficientStepSizeFigure
+    \caption{Failure due to insufficient step sizes.}
+    \label{fig:insufficient-step}
+\end{figure}
+\end{example}
+
+This motivates the need for efficient (admissible) step sizes.
+
+\begin{example}[Failure of the angle condition: geometric decay]\label[example]{ex:angle-geometric}
+Consider
+\[
+\min_{x\in\R^2} f(x)
+=\frac12(x_1^2+x_2^2),
+\]
+whose unique minimizer is $\bar x=0$.
+
+Choose descent directions of the form
+\[
+d^k=g_k^\perp-\frac{1}{2^{k+3}}\nabla f(x^k),
+\]
+where
+\[
+g_k^\perp\perp\nabla f(x^k),
+\qquad
+\|d^k\|=\|\nabla f(x^k)\|.
+\]
+Then
+\[
+\nabla f(x^k)^Td^k
+=-\frac{1}{2^{k+3}}\|\nabla f(x^k)\|^2<0,
+\]
+but
+\[
+-\frac{\nabla f(x^k)^Td^k}
+{\|\nabla f(x^k)\|\|d^k\|}
+=\frac{1}{2^{k+3}}\longrightarrow 0.
+\]
+Thus, the angle condition fails.
+
+Even when choosing optimal step sizes by exact line search,
+\[
+\sigma_k
+=\arg\min_{\sigma\geq 0}f(x^k+\sigma d^k)
+=-\frac{\nabla f(x^k)^Td^k}{\|d^k\|^2}
+=\frac{1}{2^{k+3}},
+\]
+we obtain
+\[
+\|x^{k+1}\|^2
+=\left(1-\frac{1}{2^{2k+6}}\right)\|x^k\|^2.
+\]
+Consequently,
+\[
+\|x^k\|^2
+=\|x^0\|^2\prod_{j=0}^{k-1}
+\left(1-\frac{1}{2^{2j+6}}\right)
+\not\longrightarrow 0.
+\]
+Hence, even with optimal step sizes, the iterates do not
+converge to the minimizer.
+
+\begin{figure}[H]
+    \centering
+    \DescentAngleFailureFigure
+    \caption{Failure due to descent directions becoming
+    almost orthogonal to the gradient.}
+    \label{fig:angle-geometric}
+\end{figure}
+\end{example}
+\begin{example}[Failure of the angle condition: harmonic decay]\label[example]{ex:angle-harmonic}
+Consider
+\[
+\min_{x\in\R^2} f(x)=\frac12(x_1^2+x_2^2),
+\]
+with $x^0=(1,0)$ and unique minimizer $\bar x=0$.
+
+Let $\varepsilon_k=\frac{1}{k+2}$ and choose
+\[
+d^k=g_k^\perp-\varepsilon_k\nabla f(x^k),
+\]
+where
+\[
+g_k^\perp\perp\nabla f(x^k),
+\qquad
+\|d^k\|=\|\nabla f(x^k)\|.
+\]
+Then $d^k$ is a descent direction, but
+\[
+-\frac{\nabla f(x^k)^Td^k}
+{\|\nabla f(x^k)\|\|d^k\|}
+=\varepsilon_k\longrightarrow 0.
+\]
+Hence, the angle condition fails.
+
+Even if we choose the step sizes by exact line search,
+\[
+\sigma_k
+=\arg\min_{\sigma\geq 0}f(x^k+\sigma d^k)
+=\varepsilon_k,
+\]
+we obtain
+\[
+\|x^{k+1}\|^2=(1-\varepsilon_k^2)\|x^k\|^2.
+\]
+Consequently,
+\[
+\|x^k\|^2
+=\prod_{j=0}^{k-1}
+\left(1-\frac{1}{(j+2)^2}\right)
+=\frac{k+2}{2(k+1)}
+\longrightarrow\frac12.
+\]
+
+Moreover, choosing the orthogonal components consistently
+in the counterclockwise direction, the iterates rotate
+by an angle $\arcsin(\varepsilon_k)$ at each step. Since
+\[
+\sum_{k=0}^{\infty}\arcsin(\varepsilon_k)=+\infty,
+\]
+the sequence keeps rotating around the origin, approaching
+the level set
+\[
+\left\{x\in\R^2:f(x)=\frac14\right\}.
+\]
+Thus, despite using exact line search, the sequence does
+not converge to the minimizer.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{descent_spiral.pdf}
+    \caption{Failure of the angle condition despite
+    exact line search.}
+    \label{fig:angle-harmonic}
+\end{figure}
+In this example, the sequence $\{x^k\}$ itself does not converge. Nevertheless, $f(x^k)$ converges, as it is decreasing and bounded. 
+\end{example}
+\subsection{Descent directions in the non-smooth case}
+\label{subsec:nonsmooth-descent-directions}
+
+Throughout this subsection, let $f:\R^n\to\R$ be convex.
+
+\begin{definition}[Descent direction]
+A direction $d\in\R^n$ is a \emph{descent direction} for $f$ at
+$x\in\R^n$ if
+\[
+\exists\,\sigma>0:\qquad f(x+\sigma d)-f(x)<0.
+\]
+\end{definition}
+
+By convexity and the characterization of the directional derivative,
+the following statements are equivalent:
+\begin{enumerate}
+    \item $d$ is a descent direction for $f$ at $x$.
+    \item $f'(x;d)<0$.
+    \item $\displaystyle\max_{s\in\partial f(x)}s^Td<0$.
+\end{enumerate}
+Indeed,
+\[
+f'(x;d)=\inf_{t>0}\frac{f(x+td)-f(x)}{t}
+=\max_{s\in\partial f(x)}s^Td.
+\]
+
+\begin{theorem}[Descent direction via projection]
+\label{thm:subgradient-projection-descent}
+Let $x^k\in\R^n$ be such that $0\notin\partial f(x^k)$, and let
+$s^k$ be the unique projection of $0$ onto $\partial f(x^k)$.
+Then
+\[
+d^k\deff-\frac{s^k}{\|s^k\|}
+\]
+is a descent direction for $f$ at $x^k$. Moreover,
+\[
+f'(x^k;d^k)=-\|s^k\|,
+\qquad
+f'(x^k;-s^k)=-\|s^k\|^2.
+\]
+\end{theorem}
+
+\begin{proof}
+Recall that $s^k$ solves the problem
+\begin{equation}\label{eq:minimum-norm-subgradient}
+    \min_{s\in\partial f(x^k)}\frac12\|s\|^2.
+\end{equation}
+This is a smooth optimization problem with a strictly convex objective
+function and a nonempty, closed and convex admissible set. Hence its
+first-order necessary optimality condition is also sufficient:
+\begin{align*}
+\langle s^k,s-s^k\rangle&\geq 0,
+    &&\forall s\in\partial f(x^k),\\
+\iff\quad
+\left\langle s-s^k,-\frac{s^k}{\|s^k\|}\right\rangle&\leq 0,
+    &&\forall s\in\partial f(x^k),\\
+\iff\quad
+\langle s,d^k\rangle&\leq\langle s^k,d^k\rangle=-\|s^k\|,
+    &&\forall s\in\partial f(x^k).
+\end{align*}
+Since $s^k\in\partial f(x^k)$, the upper bound is attained, and thus
+\[
+f'(x^k;d^k)=\max_{s\in\partial f(x^k)}\langle s,d^k\rangle
+=-\|s^k\|<0.
+\]
+Finally, by positive homogeneity of the directional derivative,
+\[
+f'(x^k;-s^k)=\|s^k\|f'(x^k;d^k)=-\|s^k\|^2.
+\]
+\end{proof}
+
+We observe several difficulties when trying to apply this result:
+\begin{itemize}
+    \item For complex problems, computing the entire subdifferential
+    $\partial f(x^k)$ may be intractable, and hence so may the projection.
+    \item It remains to determine how to choose the step sizes $\sigma_k$.
+    \item Although $\operatorname{dist}(0,\partial f(x^k))=\|s^k\|$
+    is the natural analogue of $\|\nabla f(x^k)\|$ for the
+    minimum-norm subgradient, computing it requires solving
+    \eqref{eq:minimum-norm-subgradient}. We do not yet have a practical
+    stopping criterion of the form $\|\nabla f(x^k)\|\approx 0$.
+\end{itemize}
+Thus, at this stage, this result is primarily of theoretical interest.
+
+\subsection{The subgradient method}
+\label{subsec:subgradient-method}
+
+Instead of computing the projection of $0$ onto the subdifferential,
+we choose an arbitrary subgradient $s^k\in\partial f(x^k)$.
+In general, $-s^k$ need not be a descent direction.
+
+\begin{center}
+\fbox{\begin{minipage}{0.91\textwidth}
+\textbf{Normalized subgradient method}
+\begin{enumerate}
+    \item Choose $x^0\in\R^n$ and set $k=0$.
+    \item While the stopping criterion is not satisfied:
+    \begin{enumerate}
+        \item Compute $s^k\in\partial f(x^k)$.
+        \item If $s^k=0$, stop. Otherwise, set
+        \[
+        d^k=-\frac{s^k}{\|s^k\|}
+        \]
+        and choose a step size $\sigma_k>0$.
+        \item Set $x^{k+1}=x^k+\sigma_kd^k$ and $k\leftarrow k+1$.
+    \end{enumerate}
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+\begin{lemma}[Decrease of the distance]
+\label{lem:subgradient-distance-decrease}
+Let $\bar x\in\R^n$ be such that $f(\bar x)<f(x^k)$ and let
+$s^k\in\partial f(x^k)$. Then there exists $\bar\sigma>0$ such that
+for every $\sigma_k\in(0,\bar\sigma)$,
+\[
+\|x^{k+1}-\bar x\|<\|x^k-\bar x\|.
+\]
+In particular, this applies when $\bar x$ is a minimizer and $x^k$
+is not a minimizer.
+\end{lemma}
+
+\begin{example}[Decrease of the distance without decrease of the objective]
+Consider the convex function
+\[
+f(x)=\begin{cases}
+    |x|,&x\geq 0,\\
+    3|x|,&x<0.
+\end{cases}
+\]
+Its unique minimizer is $\bar x=0$. Starting at $x^k=1$, we have
+$s^k=1$ and $d^k=-1$. Choosing $\sigma_k=\frac32$ gives
+\[
+x^{k+1}=1-\frac32=-\frac12.
+\]
+Although $d^k$ is a descent direction at $x^k$, this particular step
+increases the objective value:
+\[
+f(x^k)=1<\frac32=f(x^{k+1}).
+\]
+However, the distance to the minimizer decreases:
+\[
+|x^{k+1}-\bar x|=\frac12<1=|x^k-\bar x|.
+\]
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=2.1cm,y=1.25cm,>=Stealth,font=\small]
+        \draw[black!60,->] (-.95,0)--(1.65,0) node[right] {$x$};
+        \draw[black!60,->] (0,-.12)--(0,2.75) node[above] {$f(x)$};
+        \draw[OptBlue,very thick] (-.83,2.49)--(0,0)--(1.5,1.5);
+        \draw[dashed,black!55] (-.5,0)--(-.5,1.5)--(0,1.5);
+        \draw[dashed,black!55] (1,0)--(1,1)--(0,1);
+        \fill[OptRose] (1,1) circle (1.8pt) node[below right] {$x^k$};
+        \fill[OptOrange] (-.5,1.5) circle (1.8pt) node[above right] {$x^{k+1}$};
+        \fill[OptBlue] (0,0) circle (1.6pt) node[below] {$\bar x=0$};
+        \node[below] at (-.5,0) {$-\frac12$};
+        \node[below] at (1,0) {$1$};
+        \node[right] at (0,1.5) {$\frac32$};
+        \node[left] at (0,1) {$1$};
+        \draw[OptOrange,thick,->] (1,-.4)--(-.5,-.4)
+            node[midway,below] {$\sigma_kd^k$};
+    \end{tikzpicture}
+    \caption{The distance to the minimizer may decrease even when the objective increases.}
+    \label{fig:subgradient-objective-increase}
+\end{figure}
+\end{example}
+
+\begin{proof}[Proof of \cref{lem:subgradient-distance-decrease}]
+Since $f(\bar x)<f(x^k)$, necessarily $s^k\neq 0$. By the definition
+of the iterates,
+\begin{align*}
+\|x^{k+1}-\bar x\|^2
+&=\|x^k-\bar x+\sigma_kd^k\|^2\\
+&=\|x^k-\bar x\|^2+2\sigma_k\langle x^k-\bar x,d^k\rangle
+    +\sigma_k^2\underbrace{\|d^k\|^2}_{=1}\\
+&=\|x^k-\bar x\|^2
+    -2\sigma_k\left\langle x^k-\bar x,\frac{s^k}{\|s^k\|}\right\rangle
+    +\sigma_k^2\\
+&=\|x^k-\bar x\|^2-\sigma_k(2b_k-\sigma_k),
+\end{align*}
+where
+\[
+b_k\deff\left\langle x^k-\bar x,\frac{s^k}{\|s^k\|}\right\rangle.
+\]
+By the subgradient inequality,
+\[
+0>f(\bar x)-f(x^k)\geq\langle s^k,\bar x-x^k\rangle
+=-b_k\|s^k\|.
+\]
+Since $\|s^k\|>0$, it follows that $b_k>0$. Hence
+\[
+-\sigma_k(2b_k-\sigma_k)<0
+\qquad\forall\sigma_k\in(0,2b_k).
+\]
+The claim follows by choosing $\bar\sigma=2b_k$.
+\end{proof}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.4,>=Stealth,font=\small]
+        \coordinate (O) at (0,0);
+        \coordinate (X) at (-1.2,1.6);
+        \coordinate (Y) at (.45,1.6);
+        \coordinate (Z) at (1.2,1.6);
+        \draw[OptBlue,thick] (O) circle (2);
+        \draw[black!45,dashed] (-2.2,1.6)--(1.85,1.6);
+        \draw[black!45,dashed] (-2.16,.88)--(-.24,2.32);
+        \draw[OptBlue,thick] (O)--(X);
+        \draw[OptOrange,thick,->] (O)--(Y);
+        \draw[OptOrange,very thick,->] (X)--(Y)
+            node[midway,above=3pt] {$\sigma_kd^k$};
+        \draw[OptRose,thick,->] (X)--(-2,1.6) node[above left] {$s^k$};
+        \fill[OptBlue] (O) circle (1.6pt) node[below] {$\bar x$};
+        \fill[OptRose] (X) circle (1.7pt) node[above left=3pt] {$x^k$};
+        \fill[OptOrange] (Y) circle (1.7pt) node[above right] {$x^{k+1}$};
+        \fill[OptBlue] (Z) circle (1.3pt);
+        \draw[<->,black!65] (-1.2,2.6)--(1.2,2.6)
+            node[midway,above] {$\bar\sigma=2b_k$};
+        \draw[densely dotted] (X)--(-1.2,2.6) (Z)--(1.2,2.6);
+    \end{tikzpicture}
+    \caption{For a sufficiently small step size, the normalized subgradient step enters the ball of radius $\|x^k-\bar x\|$ centered at $\bar x$.}
+    \label{fig:subgradient-distance-decrease}
+\end{figure}
+
+\subsubsection{Choice of step sizes}
+
+The bound $\bar\sigma=2b_k$ depends on the unknown reference point
+$\bar x$ and is therefore not directly computable when $\bar x$ is a
+minimizer. Instead, we impose the following conditions on the step sizes:
+\begin{equation}\label{eq:subgradient-step-size-conditions}
+\sigma_k>0,\qquad
+\sigma_k\longrightarrow 0,\qquad
+\sum_{k=0}^{\infty}\sigma_k=+\infty.
+\end{equation}
+The last condition ensures that the step sizes do not converge to zero
+too quickly. Indeed, if $\sum_{i=0}^{\infty}\sigma_i=r<\infty$, then
+\[
+\|x^k-x^0\|
+\leq\sum_{i=0}^{k-1}\|x^{i+1}-x^i\|
+=\sum_{i=0}^{k-1}\sigma_i\leq r.
+\]
+Thus all iterates remain in the closed ball of radius $r$ centered at
+$x^0$, and they cannot converge to a minimizer outside this ball.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.35,>=Stealth,font=\small]
+        \draw[OptBlue,thick,dashed] (0,0) circle (1.4);
+        \draw[OptBlue,->] (0,0)--(.7,1.2124) node[midway,left] {$r$};
+        \draw[black!45,dotted] (0,0)--(2.65,0);
+        \draw[OptOrange,very thick,->] (0,0)--(.42,0);
+        \draw[OptOrange,very thick,->] (.42,0)--(.75,.22);
+        \draw[OptOrange,very thick,->] (.75,.22)--(.96,.08);
+        \draw[OptOrange,very thick,->] (.96,.08)--(1.13,.17);
+        \fill[OptRose] (0,0) circle (1.7pt) node[below] {$x^0$};
+        \fill[OptOrange] (1.13,.17) circle (1.6pt) node[above right] {$x^k$};
+        \fill[OptBlue] (2.65,0) circle (1.7pt) node[above] {$\bar x$};
+        \draw[<->] (0,-.48)--(2.65,-.48)
+            node[midway,below] {$\|\bar x-x^0\|>r$};
+    \end{tikzpicture}
+    \caption{Summable step sizes may prevent the iterates from ever reaching a neighborhood of the minimizer.}
+    \label{fig:subgradient-summable-steps}
+\end{figure}
+
+\subsubsection{Convergence of the best objective values}
+
+Since the objective values need not decrease at every iteration, we
+consider the sequence of best objective values
+\begin{equation}\label{eq:subgradient-best-value}
+\bar f_k\deff\min_{i=0,\ldots,k} f(x^i).
+\end{equation}
+We will prove that, under \eqref{eq:subgradient-step-size-conditions},
+\[
+\bar f_k\longrightarrow\inf_{x\in\R^n}f(x),
+\]
+where the infimum may be $-\infty$.
+
+\begin{example}
+Let $f(x)=|x|$, $x^0=5$ and $\sigma_k=\frac{2}{k+1}$.
+As long as $x^k\neq 0$, the normalized subgradient iteration is
+\[
+x^{k+1}=x^k-\frac{2}{k+1}\operatorname{sign}(x^k).
+\]
+For instance,
+\[
+x^5=\frac{13}{30},\qquad x^6=\frac{1}{10},\qquad
+x^7=-\frac{13}{70},\qquad x^8=\frac{9}{140}.
+\]
+In particular, $f(x^7)>f(x^6)$, while
+\[
+\bar f_6=\bar f_7=\frac{1}{10},
+\qquad \bar f_8=\frac{9}{140}.
+\]
+The objective values need not decrease, whereas the best objective
+values form a nonincreasing sequence.
+\end{example}
+
+\begin{lemma}[Projection onto a subgradient hyperplane]
+\label{lem:subgradient-hyperplane-projection}
+Let $f:\R^n\to\R$ be convex and let $\bar x,z\in\R^n$ be such that
+$f(z)>f(\bar x)$. For $0\neq s\in\partial f(z)$, define the hyperplane
+\[
+H_z\deff\{x\in\R^n:s^T(x-z)=0\}.
+\]
+Then the projection problem
+\begin{equation}\label{eq:subgradient-hyperplane-projection}
+    \min_{x\in H_z}\frac12\|x-\bar x\|^2
+\end{equation}
+has a unique solution $x^*$ given by
+\[
+x^*=\bar x+\lambda s,
+\qquad
+\lambda=\frac{s^T(z-\bar x)}{\|s\|^2}.
+\]
+Moreover,
+\[
+\lambda>0,\qquad \|x^*-\bar x\|=\lambda\|s\|,
+\qquad f(x^*)\geq f(z).
+\]
+\end{lemma}
+
+\begin{proof}
+The objective function in \eqref{eq:subgradient-hyperplane-projection}
+is coercive and strictly convex, while $H_z$ is nonempty, closed and
+convex. Hence the problem has a unique solution.
+
+Since the equality constraint is affine and $s\neq 0$, the KKT
+conditions are necessary and sufficient. Writing the constraint as
+$s^T(z-x)=0$, the Lagrangian is
+\[
+\mathcal L(x,\lambda)=\frac12\|x-\bar x\|^2+\lambda s^T(z-x),
+\]
+and the KKT conditions read
+\begin{align*}
+x^*-\bar x-\lambda s&=0,\\
+s^T(z-x^*)&=0.
+\end{align*}
+The first equality yields $x^*=\bar x+\lambda s$. Substituting this
+into the second gives
+\[
+s^T(z-\bar x)-\lambda\|s\|^2=0
+\quad\implies\quad
+\lambda=\frac{s^T(z-\bar x)}{\|s\|^2}.
+\]
+Moreover, by the subgradient inequality at $z$,
+\[
+0<f(z)-f(\bar x)\leq s^T(z-\bar x)=\lambda\|s\|^2.
+\]
+Consequently, $\lambda>0$ and
+\[
+\|x^*-\bar x\|=\|\lambda s\|=\lambda\|s\|.
+\]
+Finally, since $x^*\in H_z$, another application of the subgradient
+inequality gives
+\[
+f(x^*)\geq f(z)+s^T(x^*-z)=f(z).
+\]
+\end{proof}
+
+\begin{example}[A paraboloid with a non-smooth ridge]
+Consider the convex function
+\[
+f(x)=x_1^2+|x_2|,\qquad x=(x_1,x_2)\in\R^2,
+\]
+with unique minimizer $\bar x=(0,0)$. It is non-differentiable along
+$x_2=0$, where
+\[
+\partial f(x_1,0)=\{(2x_1,t):t\in[-1,1]\}.
+\]
+Take $z=(1,0)$. Then $f(z)=1>0=f(\bar x)$ and we may choose
+$s=(2,1)\in\partial f(z)$. The corresponding hyperplane is
+\[
+H_z=\{x\in\R^2:2(x_1-1)+x_2=0\}.
+\]
+Applying \cref{lem:subgradient-hyperplane-projection},
+\[
+\lambda=\frac{s^T(z-\bar x)}{\|s\|^2}=\frac25,
+\qquad
+x^*=\bar x+\lambda s=\left(\frac45,\frac25\right).
+\]
+In particular,
+\[
+\|x^*-\bar x\|=\frac{2}{\sqrt5},
+\qquad
+f(x^*)=\frac{16}{25}+\frac25=\frac{26}{25}>1=f(z).
+\]
+Thus the projection of $\bar x$ onto $H_z$ is closer to $\bar x$
+than $z$ is, but has a larger objective value. Unlike in the
+one-dimensional case, $x^*$ need not coincide with $z$.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=2.3][scale=2.6,>=Stealth,font=\small]
+        \draw[black!50,->] (-1.35,0)--(1.65,0) node[right] {$x_1$};
+        \draw[black!50,->] (0,-1.15)--(0,1.32) node[above] {$x_2$};
+        \fill[OptBlue,opacity=.07] (-1,0)
+            plot[domain=-1:1,samples=70] (\x,{1-\x*\x})
+            plot[domain=1:-1,samples=70] (\x,{-1+\x*\x})--cycle;
+        \draw[OptBlue,thick,domain=-1:1,samples=70] plot (\x,{1-\x*\x});
+        \draw[OptBlue,thick,domain=-1:1,samples=70] plot (\x,{-1+\x*\x});
+        \draw[OptBlue!60,thick,domain=-.7071:.7071,samples=60] plot (\x,{.5-\x*\x});
+        \draw[OptBlue!60,thick,domain=-.7071:.7071,samples=60] plot (\x,{-.5+\x*\x});
+        \draw[OptRose,very thick] (.35,1.3)--(1.55,-1.1)
+            node[below right] {$H_z$};
+        \draw[OptOrange,thick,->] (0,0)--(.8,.4)
+            node[midway,above left] {$\lambda s$};
+        \draw[OptRose,thick,->] (1,0)--(1.36,.18) node[right] {$s$};
+        \draw[black!70] (.72,.36)--(.76,.28)--(.84,.32);
+        \fill[OptBlue] (0,0) circle (1.6pt) node[below left] {$\bar x$};
+        \fill[OptRose] (1,0) circle (1.7pt) node[below left] {$z$};
+        \fill[OptOrange] (.8,.4) circle (1.7pt) node[above right=2pt] {$x^*$};
+        \node[OptBlue] at (-.78,.95) {$f(x)=1$};
+    \end{tikzpicture}
+    \caption{Projection onto a subgradient hyperplane for $f(x)=x_1^2+|x_2|$. The hyperplane separates the strict sublevel set $\{f< f(z)\}$ from its opposite half-space.}
+    \label{fig:subgradient-hyperplane-2d}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]
+        {nonsmooth_paraboloid_3d_kinkclear.pdf}
+    \caption{Three-dimensional representation of the non-smooth 
+    convex function $f(x_1,x_2)=x_1^2+|x_2|$. The black curve 
+    highlights the set of non-differentiability, given by 
+    $x_2=0$, while the red cross-section illustrates the 
+    kink along this set.}
+    \label{fig:nonsmooth-paraboloid-3d}
+\end{figure}
+\end{example}
+
+\begin{example}[One-dimensional case]
+Consider $f(x)=|x|$ with unique minimizer $\bar x=0$. Take any $z<0$,
+so that $f(z)>f(\bar x)$ and $s=-1\in\partial f(z)$. Then
+\[
+H_z=\{x\in\R:-(x-z)=0\}=\{z\}.
+\]
+By \cref{lem:subgradient-hyperplane-projection},
+\[
+\lambda=\frac{(-1)(z-0)}{1}=-z>0,
+\qquad x^*=0+(-z)(-1)=z.
+\]
+Consequently,
+\[
+|x^*-\bar x|=-z=\lambda|s|,
+\qquad f(x^*)=f(z)=-z.
+\]
+In one dimension the hyperplane reduces to a single point, so the
+projection necessarily coincides with $z$.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.65,>=Stealth,font=\small]
+        \draw[black!60,->] (-2,0)--(2,0) node[right] {$x$};
+        \draw[black!60,->] (0,-.15)--(0,1.95) node[above] {$f(x)$};
+        \draw[OptBlue,very thick] (-1.7,1.7)--(0,0)--(1.7,1.7);
+        \draw[OptRose,dashed,thick] (-1,-.05)--(-1,1);
+        \fill[OptRose] (-1,1) circle (1.7pt);
+        \fill[OptRose] (-1,0) circle (1.7pt) node[below] {$z=x^*$};
+        \fill[OptBlue] (0,0) circle (1.6pt) node[below] {$\bar x$};
+        \draw[OptOrange,thick,->] (0,-.45)--(-1,-.45)
+            node[midway,below] {$\lambda s$};
+        \node[OptRose,left] at (-1,.5) {$H_z=\{z\}$};
+    \end{tikzpicture}
+    \caption{In one dimension the subgradient hyperplane consists only of the point $z$.}
+    \label{fig:subgradient-hyperplane-1d}
+\end{figure}
+\end{example}
+
+\paragraph{Proof of convergence of $\bar f_k$.}
+
+Consider the normalized subgradient iteration
+\[
+    x^{k+1}=x^k-\sigma_k\frac{s^k}{\|s^k\|},
+    \qquad s^k\in\partial f(x^k),\quad s^k\neq 0,
+\]
+where $\sigma_k>0$. Let
+\[
+    \bar f_k:=\min_{0\leq j\leq k} f(x^j).
+\]
+Assume that
+\[
+    \sum_{k=0}^{\infty}\sigma_k=+\infty,
+    \qquad
+    \lim_{m\to\infty}
+    \frac{\sum_{k=0}^m\sigma_k^2}{\sum_{k=0}^m\sigma_k}=0.
+\]
+If the method does not terminate after finitely many iterations,
+then $\bar f_k\to\inf_{x\in\R^n}f(x)$.
+
+\begin{proof}
+Assume the contrary. Then there exist $\bar x\in\R^n$ and
+$\eta>0$ such that
+\[
+    f(x^k)\geq\bar f_k\geq f(\bar x)+\eta,
+    \qquad \forall k\geq 0.
+\]
+Define
+\[
+    b_k:=\left\langle\frac{s^k}{\|s^k\|},x^k-\bar x\right\rangle.
+\]
+By the subgradient inequality,
+\[
+    \|s^k\|b_k\geq f(x^k)-f(\bar x)\geq\eta>0,
+\]
+and hence $b_k>0$ for every $k$. Moreover,
+\begin{align*}
+    \|x^{k+1}-\bar x\|^2
+    &=\|x^k-\bar x\|^2-2\sigma_k b_k+\sigma_k^2.
+\end{align*}
+For $m\geq 0$, let
+\[
+    \delta_m:=\min_{0\leq k\leq m}b_k.
+\]
+Then, for $k=0,\ldots,m$,
+\[
+    \|x^{k+1}-\bar x\|^2
+    \leq\|x^k-\bar x\|^2-2\sigma_k\delta_m+\sigma_k^2.
+\]
+Summing over $k=0,\ldots,m$ yields
+\[
+    \|x^{m+1}-\bar x\|^2+2\delta_m\sum_{k=0}^m\sigma_k
+    \leq\|x^0-\bar x\|^2+\sum_{k=0}^m\sigma_k^2.
+\]
+Consequently,
+\[
+    0\leq 2\delta_m
+    \leq\frac{\|x^0-\bar x\|^2}{\sum_{k=0}^m\sigma_k}
+    +\frac{\sum_{k=0}^m\sigma_k^2}{\sum_{k=0}^m\sigma_k}
+    \longrightarrow 0.
+\]
+
+Let $k(m)\in\{0,\ldots,m\}$ be such that $\delta_m=b_{k(m)}$,
+and define $K:=\{k(m):m\geq 1\}$. Since every $b_k>0$ and
+$\delta_m\to 0$, we have $k(m)\to\infty$ and
+\[
+    \lim_{\substack{\ell\to\infty\\\ell\in K}}b_\ell=0.
+\]
+In particular, there exists $M>0$ such that $0<b_\ell\leq M$
+for every $\ell\in K$.
+
+Consider the projection $\hat x^\ell$ of $\bar x$ onto the half-space
+\[
+    \{z\in\R^n:(s^\ell)^T(z-x^\ell)\geq 0\}.
+\]
+Since $b_\ell>0$, it is given by
+\[
+    \hat x^\ell=\bar x+\lambda_\ell s^\ell,
+    \qquad
+    \lambda_\ell=\frac{(s^\ell)^T(x^\ell-\bar x)}{\|s^\ell\|^2}
+    =\frac{b_\ell}{\|s^\ell\|}.
+\]
+Hence,
+\[
+    \|\hat x^\ell-\bar x\|=b_\ell\leq M,
+    \qquad \forall\ell\in K.
+\]
+Since $f$ is locally Lipschitz continuous on $\R^n$, it is
+Lipschitz continuous on the closed ball $\overline B(\bar x,M)$,
+with some Lipschitz constant $L=L(M)$. Thus,
+\[
+    |f(\bar x)-f(\hat x^\ell)|
+    \leq L\|\bar x-\hat x^\ell\|=Lb_\ell,
+    \qquad \forall\ell\in K.
+\]
+On the other hand, by construction,
+$(s^\ell)^T(\hat x^\ell-x^\ell)=0$. The subgradient inequality
+therefore gives
+\[
+    f(\hat x^\ell)\geq f(x^\ell)
+    +(s^\ell)^T(\hat x^\ell-x^\ell)
+    =f(x^\ell)\geq f(\bar x)+\eta.
+\]
+Combining both inequalities, we obtain
+\[
+    0<\eta\leq f(\hat x^\ell)-f(\bar x)\leq Lb_\ell
+    \longrightarrow 0
+    \qquad (\ell\to\infty,\ \ell\in K),
+\]
+which is a contradiction.
+\end{proof}
+
+We still have the problem of finding a suitable stopping criterion.
+The fact that a subgradient is not close to zero does not necessarily
+mean that the corresponding point is far from a minimizer. For instance,
+for $f(x)=|x|$ at $x=0$, we may choose $s=-1\neq 0$, even though $0$
+is a minimizer. We therefore need to approximate the subdifferential
+as a set.
+
+\subsection{Approximations of the subdifferential}
+
+\begin{definition}[Approximate subgradient]\label{def:epsilon-subgradient}
+Let $f:\R^n\to\R$ be convex and let $\varepsilon\geq 0$.
+An \emph{approximate subgradient}, or \emph{$\varepsilon$-subgradient},
+of $f$ at $x$ is a vector $s\in\R^n$ such that
+\[
+    f(y)\geq f(x)+s^T(y-x)-\varepsilon,
+    \qquad \forall y\in\R^n.
+\]
+\end{definition}
+
+\begin{definition}[$\varepsilon$-subdifferential]\label{def:epsilon-subdifferential}
+The set of all $\varepsilon$-subgradients of $f$ at $x$, for a fixed
+$\varepsilon\geq 0$, is called the \emph{$\varepsilon$-subdifferential}
+and is denoted by $\partial_\varepsilon f(x)$.
+\end{definition}
+
+Note that $\partial_0 f(x)=\partial f(x)$ and, if
+$0\leq\varepsilon_1\leq\varepsilon_2$, then
+\[
+    \partial_{\varepsilon_1} f(x)\subseteq
+    \partial_{\varepsilon_2} f(x).
+\]
+
+\begin{example}[$\varepsilon$-subdifferential of the absolute value]
+Consider $f(x)=|x|$. We want to determine all $s\in\R$ such that
+\[
+    |y|\geq |x|+s(y-x)-\varepsilon,
+    \qquad \forall y\in\R.
+\]
+Equivalently,
+\[
+    |y|-sy\geq |x|-sx-\varepsilon,
+    \qquad \forall y\in\R.
+\]
+Taking $y\to+\infty$ and $y\to-\infty$ shows that necessarily
+$s\leq 1$ and $s\geq-1$, respectively. If $s\in[-1,1]$, then
+$|y|-sy\geq 0$ for every $y\in\R$, with equality at $y=0$.
+Consequently,
+\[
+    s\in\partial_\varepsilon f(x)
+    \quad\Longleftrightarrow\quad
+    s\in[-1,1]\quad\text{and}\quad |x|-sx\leq\varepsilon.
+\]
+If $x>0$, the second condition is equivalent to
+$s\geq 1-\varepsilon/x$, while if $x<0$, it is equivalent to
+$s\leq-1-\varepsilon/x$. For $x=0$, it holds automatically.
+Intersecting these conditions with $[-1,1]$ gives
+\[
+    \partial_\varepsilon f(x)=
+    \begin{cases}
+        [-1,-1-\varepsilon/x], & x<-\varepsilon/2,\\
+        [-1,1], & -\varepsilon/2\leq x\leq\varepsilon/2,\\
+        [1-\varepsilon/x,1], & x>\varepsilon/2.
+    \end{cases}
+\]
+\end{example}
+
+
+\begin{example}[Subdifferential and $\varepsilon$-subdifferential of a maximum]\label{ex:max-eps-subdiff}
+Consider the convex function
+\[
+    f:\R^2\to\R,
+    \qquad
+    f(x)=\max\{f_1(x),f_2(x)\}
+    =\max\{x_1,x_2\},
+\]
+where $f_1(x)=x_1$ and $f_2(x)=x_2$. Then
+\[
+    \partial f(x)=
+    \begin{cases}
+        \{(1,0)^T\}, & x_1>x_2,\\[1mm]
+        \operatorname{conv}\{(1,0)^T,(0,1)^T\}, & x_1=x_2,\\[1mm]
+        \{(0,1)^T\}, & x_1<x_2.
+    \end{cases}
+\]
+
+We now compute $\partial_\varepsilon f(x)$. Let $s=(s_1,s_2)^T\in\R^2$. By definition,
+$s\in\partial_\varepsilon f(x)$ if and only if
+\[
+    \max\{y_1,y_2\}
+    \geq \max\{x_1,x_2\}+s_1(y_1-x_1)+s_2(y_2-x_2)-\varepsilon,
+    \qquad \forall y\in\R^2.
+\]
+Since $\max\{y_1,y_2\}$ is the support function of the simplex
+\[
+    \Delta:=\{s\in\R^2:s_1\geq0,\ s_2\geq0,\ s_1+s_2=1\},
+\]
+this is equivalent to
+\[
+    s\in\Delta
+    \qquad\text{and}\qquad
+    f(x)-s^Tx\leq \varepsilon.
+\]
+Hence,
+\[
+    \partial_\varepsilon f(x)
+    =\{s\in\Delta:f(x)-s^Tx\leq\varepsilon\}.
+\]
+In particular, if $x_1>x_2$, writing $s=(1-\lambda,\lambda)^T$ with
+$0\leq\lambda\leq1$, we obtain
+\[
+    f(x)-s^Tx
+    =x_1-[(1-\lambda)x_1+\lambda x_2]
+    =\lambda(x_1-x_2),
+\]
+so that
+\[
+    \partial_\varepsilon f(x)
+    =\left\{
+    \begin{pmatrix}1-\lambda\\ \lambda\end{pmatrix}
+    :0\leq\lambda\leq
+    \min\left\{1,\frac{\varepsilon}{x_1-x_2}\right\}
+    \right\}.
+\]
+Similarly, if $x_1<x_2$, then
+\[
+    \partial_\varepsilon f(x)
+    =\left\{
+    \begin{pmatrix}\lambda\\ 1-\lambda\end{pmatrix}
+    :0\leq\lambda\leq
+    \min\left\{1,\frac{\varepsilon}{x_2-x_1}\right\}
+    \right\}.
+\]
+Finally, if $x_1=x_2$, then $f(x)-s^Tx=0$ for every $s\in\Delta$, and therefore
+\[
+    \partial_\varepsilon f(x)=\partial f(x)=\Delta.
+\]
+
+For instance, at $x=(1,0)^T$ we have
+\[
+    \partial f(x)=\{(1,0)^T\},
+    \qquad
+    \partial_\varepsilon f(x)
+    =\left\{
+    \begin{pmatrix}1-\lambda\\ \lambda\end{pmatrix}
+    :0\leq\lambda\leq\min\{1,\varepsilon\}
+    \right\}.
+\]
+Thus the $\varepsilon$-subdifferential enlarges the exact subdifferential
+from the vertex $(1,0)^T$ into a segment of the simplex.
+\end{example}
+
+\begin{figure}[H]
+    \centering
+    \MaxEpsSubdiffFigure
+    \caption{Exact and approximate subdifferentials for $f(x)=\max\{x_1,x_2\}$ at $x=(1,0)^T$. The exact subdifferential is the vertex $(1,0)^T$, while $\partial_\varepsilon f(x)$ is a segment of the simplex (here $\varepsilon=0.45$).}
+    \label{fig:max-eps-subdiff}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{max_function_surface.pdf}
+    \caption{Three-dimensional view of $f(x)=\max\{x_1,x_2\}$. Away from the ridge $x_1=x_2$, the function is affine and the subdifferential is a singleton; on the ridge it becomes the segment joining $(1,0)^T$ and $(0,1)^T$.}
+    \label{fig:max-surface}
+\end{figure}
+More generally we can state a result about what we just observed in the example:
+\begin{theorem}[Subdifferential of a pointwise maximum]
+\label{thm:subdifferential-maximum}
+Let $f_i:\R^n\to\R$, $i=1,\ldots,m$, be convex functions. Define
+\[
+f(x)\deff\max_{1\leq i\leq m}f_i(x),
+\qquad
+I(x)\deff\{1\leq i\leq m:f_i(x)=f(x)\}.
+\]
+Then $f$ is convex and
+\begin{align*}
+    f'(x;d)&=\max_{i\in I(x)}f_i'(x;d),\\
+    \partial f(x)&=\operatorname{co}
+    \left(\bigcup_{i\in I(x)}\partial f_i(x)\right),
+\end{align*}
+where $\operatorname{co}$ denotes the convex hull.
+
+If, in addition, the $f_i$ are smooth, then
+\[
+f'(x;d)=\max_{i\in I(x)}\nabla f_i(x)^Td,
+\qquad
+\partial f(x)=\operatorname{co}
+\{\nabla f_i(x):i\in I(x)\}.
+\]
+In particular, if the $f_i$ are affine linear, i.e.,
+$f_i(x)=s_i^Tx+r_i$, then
+\[
+f'(x;d)=\max_{i\in I(x)}s_i^Td,
+\qquad
+\partial f(x)=\operatorname{co}\{s_i:i\in I(x)\}.
+\]
+\end{theorem}
+\begin{proposition}[$\eps$-subdifferential in the affine linear case]
+\label{prop:epsilon-subdifferential-maximum}
+Let $f(x)=\max_{1\leq i\leq m}f_i(x)$, where
+$f_i(x)=s_i^Tx+r_i$. Then
+\[
+\partial_\eps f(x)=
+\left\{
+\sum_{i=1}^m\lambda_i s_i:
+\begin{array}{l}
+    \lambda_i\geq 0,\quad \displaystyle\sum_{i=1}^m\lambda_i=1,\\[4pt]
+    \displaystyle\sum_{i=1}^m\lambda_i(f(x)-f_i(x))\leq\eps
+\end{array}
+\right\}.
+\]
+For $\eps=0$, the last condition implies that $\lambda_i=0$
+whenever $i\notin I(x)$, recovering the characterization of
+$\partial f(x)$ in \cref{thm:subdifferential-maximum}.
+\end{proposition}
+
+We now state, without proof, a few properties of the
+$\varepsilon$-subdifferential. Let $f:\R^n\to\R$ be convex and
+$x\in\operatorname{int}(\operatorname{dom}f)$.
+\begin{itemize}
+    \item For every $\varepsilon\geq 0$, the set
+    $\partial_\varepsilon f(x)$ is nonempty, closed, bounded and convex.
+    \item Let $\varepsilon\geq 0$ and $0<\eta<\delta$, and let
+    $L=L(x)$ be a Lipschitz constant of $f$ on $B(x,\delta)$.
+    Then, for every $y\in B(x,\eta)$,
+    \[
+        \|s_\varepsilon\|\leq L+\frac{\varepsilon}{\delta-\eta},
+        \qquad \forall s_\varepsilon\in\partial_\varepsilon f(y).
+    \]
+    In particular,
+    \[
+        \partial_\varepsilon f(y)\subseteq
+        \overline B\left(0,L+\frac{\varepsilon}{\delta-\eta}\right),
+        \qquad \forall y\in B(x,\eta).
+    \]
+\end{itemize}
+
+Let $f:\R^n\to\R$ be convex. Consider the affine approximation
+of $f$ given by
+\[
+    g(x)=f(y)+s^T(x-y).
+\]
+For $(x,y,s)\in\operatorname{dom}f\times\operatorname{dom}f\times\R^n$,
+we define the \emph{linearization error} by
+\begin{equation}\label{eq:linearization-error}
+    e(x,y,s):=f(x)-f(y)-s^T(x-y).
+\end{equation}
+
+\begin{lemma}\label{lem:epsilon-linearization-error}
+Let $s\in\partial f(y)$ and $\varepsilon\geq 0$. Then
+\[
+    s\in\partial_\varepsilon f(x)
+    \quad\Longleftrightarrow\quad e(x,y,s)\leq\varepsilon.
+\]
+\end{lemma}
+\begin{proof}
+$(\Rightarrow)$ Let $s\in\partial f(y)\cap\partial_\varepsilon f(x)$.
+Then
+\[
+    f(y)\geq f(x)+s^T(y-x)-\varepsilon.
+\]
+Consequently,
+\begin{align*}
+    e(x,y,s)&=f(x)-f(y)-s^T(x-y)\\
+    &\leq f(x)-f(x)-s^T(y-x)-s^T(x-y)+\varepsilon\\
+    &=\varepsilon.
+\end{align*}
+
+$(\Leftarrow)$ Let $s\in\partial f(y)$ and assume
+$e(x,y,s)\leq\varepsilon$. For every $z\in\R^n$,
+\begin{align*}
+    f(z)&\geq f(y)+s^T(z-y)\\
+    &=f(x)+s^T(z-x)+f(y)-f(x)+s^T(x-y)\\
+    &=f(x)+s^T(z-x)-e(x,y,s)\\
+    &\geq f(x)+s^T(z-x)-\varepsilon.
+\end{align*}
+Hence $s\in\partial_\varepsilon f(x)$.
+\end{proof}
+
+
+\begin{remark}[Interpretation of the linearization error]
+Let
+\[
+    g(x)=f(y)+s^T(x-y),
+    \qquad s\in\partial f(y).
+\]
+Then $g$ is a supporting affine function of $f$ at $y$. Since
+\[
+    f(x)\geq f(y)+s^T(x-y)=g(x),
+    \qquad \forall x\in\R^n,
+\]
+we have
+\[
+    e(x,y,s)=f(x)-g(x)\geq 0.
+\]
+Thus the linearization error measures the vertical gap between the graph
+of $f$ and the supporting affine function determined by $(y,s)$. In
+particular, no absolute value is needed in the definition of $e$: convexity
+already guarantees that the sign is nonnegative.
+
+From this point of view, \cref{lem:epsilon-linearization-error} says that
+an exact subgradient $s\in\partial f(y)$ can also be used as an
+$\varepsilon$-subgradient at $x$ precisely when the associated supporting
+plane approximates $f$ at $x$ with error at most $\varepsilon$.
+\end{remark}
+\begin{figure}[H]
+    \centering
+    \LinearizationErrorFigure
+    \caption{Geometric interpretation of the linearization error.
+Left: exact subgradients at $x$ and $y$.
+Right: the subgradient $s_y$ can be reused as an
+$\varepsilon$-subgradient at $x$ whenever
+$e=e(x,y,s_y)\leq\varepsilon$. The dashed affine
+function $g_\varepsilon$ lies below $g_y$ and hence below $f$.}
+    \label{fig:linearization-error}
+\end{figure}
+
+\begin{lemma}\label{lem:uniform-boundedness-epsilon-subgradients}
+Let $f:\R^n\to\R$ be convex and assume that
+$B\subseteq\R^n$ and $E\subseteq\R_+$ are bounded sets. Then
+\[
+    S:=\{s\in\R^n:s\in\partial_\varepsilon f(x),\ x\in B,\ \varepsilon\in E\}
+\]
+is also bounded.
+\end{lemma}
+We state this result without proof.
+
+
+\begin{remark}[Interpretation of boundedness]
+\Cref{lem:uniform-boundedness-epsilon-subgradients} shows that if the base
+points $x$ remain in a bounded set and the admissible errors $\varepsilon$
+remain bounded, then all corresponding approximate subgradients also stay
+in a bounded set. In other words, approximate subgradients cannot become
+arbitrarily large as long as both the spatial region and the approximation
+level are controlled.
+
+A useful consequence is the following: if $(x^k)$ is a bounded sequence,
+$(\varepsilon_k)$ is bounded, and we choose
+\[
+    s^k\in\partial_{\varepsilon_k}f(x^k),
+\]
+then $(s^k)$ is automatically bounded as well. This is often exploited in
+convergence proofs, where one needs compactness or subsequence extraction
+for families of approximate subgradients.
+\end{remark}
+\subsection{The $\eps$-descent method}
+\label{subsec:epsilon-descent}
+
+Throughout this subsection, let $f:\R^n\to\R$ be convex and $\eps>0$.
+Recall from \cref{cor:directional-derivative} that
+\[
+f'(x;d)=\inf_{t>0}q(t),
+\qquad
+q(t)=\frac{f(x+td)-f(x)}{t}.
+\]
+In the ordinary case, the infimum coincides with the limit as
+$t\to 0^+$. In analogy with this characterization, we introduce
+the modified difference quotient
+\[
+q_\eps(t)\deff
+\frac{f(x+td)-f(x)+\eps}{t}
+=q(t)+\frac{\eps}{t},
+\qquad t>0.
+\]
+Geometrically, $q_\eps(t)$ is the slope of the line joining
+$(0,f(x)-\eps)$ and $(t,f(x+td))$ in the $(t,f(x+td))$-plane.
+
+\begin{figure}[H]
+    \centering
+    \EpsilonDifferenceQuotientFigure
+    \caption{Geometric interpretation of the modified difference
+    quotient $q_\eps(t)$.}
+    \label{fig:epsilon-difference-quotient}
+\end{figure}
+
+Unlike the ordinary difference quotient, $q_\eps$ need not be
+monotone. In particular,
+\[
+\lim_{t\to 0^+}q_\eps(t)=+\infty,
+\qquad
+q_\eps(t)-q(t)\longrightarrow 0
+\quad\text{as }t\to\infty.
+\]
+Since $q$ is monotonically increasing, as $t\to\infty$ either
+$q_\eps(t)\to+\infty$ or
+$q_\eps(t)\to\ell$ for some $\ell\geq f'(x;d)$.
+
+Nevertheless, we have
+\[
+q_\eps(t)\geq q(t)\geq f'(x;d),
+\qquad \forall t>0.
+\]
+Hence $q_\eps$ is bounded from below and its infimum is finite,
+although it need not be attained.
+
+\begin{figure}[H]
+    \centering
+    \EpsilonQuotientBehaviourFigure
+    \caption{Possible behaviour of $q_\eps(t)$: the infimum may
+    be attained at some finite $t>0$ or approached asymptotically
+    as $t\to\infty$.}
+    \label{fig:epsilon-quotient-behaviour}
+\end{figure}
+
+We are thus interested in minimizing the slope of the lines
+joining $(0,f(x)-\eps)$ to points on the graph of $f(x+td)$.
+
+\begin{figure}[H]
+    \centering
+    \EpsilonMinimumSlopeFigure
+    \caption{Minimization of the slope of the secant lines
+    originating at $(0,f(x)-\eps)$.}
+    \label{fig:epsilon-minimum-slope}
+\end{figure}
+
+\begin{definition}[$\eps$-directional derivative]
+\label[definition]{def:epsilon-directional-derivative}
+Given $f\in\mathrm{Conv}\R^n$, we define its
+$\eps$-directional derivative at $x$ along direction $d$ as
+\[
+f'_\eps(x;d)\deff\inf_{t>0}q_\eps(t)
+=\inf_{t>0}\frac{f(x+td)-f(x)+\eps}{t}.
+\]
+\end{definition}
+
+The following properties, analogous to those of the ordinary
+directional derivative, can be established. We state them
+without proof.
+
+\begin{theorem}[Properties of the $\eps$-directional derivative]
+\label{thm:epsilon-directional-derivative}
+Let $f\in\mathrm{Conv}\R^n$. Then:
+\begin{enumerate}[label=(\roman*)]
+    \item $f'_\eps(x;\cdot)$ is positively homogeneous.
+    \item The $\eps$-directional derivative admits the
+    characterization
+    \[
+    f'_\eps(x;d)=\max_{s\in\partial_\eps f(x)}s^Td
+    \geq f'(x;d).
+    \]
+    \item $f'_\eps(x;\cdot)$ is convex, sublinear and subadditive.
+\end{enumerate}
+\end{theorem}
+
+The inequality in (ii) also follows directly from the inclusion
+$\partial f(x)\subseteq\partial_\eps f(x)$, i.e., the
+$\eps$-subdifferential is an outer approximation of the ordinary
+subdifferential.
+
+\begin{definition}[$\eps$-minimizer]
+\label[definition]{def:epsilon-minimizer}
+A point $\bar x\in\R^n$ is called an $\eps$-minimizer of
+$f:\R^n\to\R$ if
+\[
+f(x)\geq f(\bar x)-\eps,
+\qquad\forall x\in\R^n.
+\]
+Equivalently,
+\[
+f(\bar x)\leq\inf_{x\in\R^n}f(x)+\eps.
+\]
+\end{definition}
+
+\begin{example}[Absolute value function]
+Consider again the function $f(x)=|x|$. Since
+$\min_{x\in\R}f(x)=0$, we have
+\[
+\bar x\text{ is an $\eps$-minimizer}
+\iff |\bar x|\leq\eps
+\iff \bar x\in[-\eps,\eps].
+\]
+Alternatively, rearranging the defining inequality yields
+$f(\bar x)\leq f(x)+\eps$ for all $x\in\R$.
+
+\begin{figure}[H]
+    \centering
+    \EpsilonMinimizerFigure
+    \caption{The set of $\eps$-minimizers of the absolute value
+    function. Equivalently, their function values lie below the
+    minimum of the shifted function $f+\eps$.}
+    \label{fig:epsilon-minimizer-absolute-value}
+\end{figure}
+\end{example}
+
+\begin{theorem}[$\eps$-optimality conditions]
+\label{thm:epsilon-optimality}
+Let $f\in\mathrm{Conv}\R^n$ and $\bar x\in\R^n$.
+Then the following statements are equivalent:
+\begin{enumerate}[label=(\roman*)]
+    \item $\bar x$ is an $\eps$-minimizer of $f$.
+    \item $0\in\partial_\eps f(\bar x)$.
+    \item $f'_\eps(\bar x;d)\geq 0$ for all $d\in\R^n$.
+\end{enumerate}
+\end{theorem}
+
+The proof follows analogously to that of
+\cref{thm:unconstrained-optimality} for $\eps=0$, with the
+appropriate modifications.
+
+\begin{definition}[$\eps$-descent direction]
+\label[definition]{def:epsilon-descent-direction}
+Let $x\in\R^n$ be a point which is not an $\eps$-minimizer of
+$f$. A direction $d\in\R^n$ is called an $\eps$-descent direction
+for $f$ at $x$ if
+\[
+\exists\,t>0:\qquad f(x+td)<f(x)-\eps.
+\]
+\end{definition}
+
+Analogously to the ordinary case, $\eps$-descent directions can
+be characterized by means of the $\eps$-directional derivative
+and the $\eps$-subdifferential.
+
+\begin{theorem}[Characterization of $\eps$-descent directions]
+\label{thm:epsilon-descent-directions}
+Let $f\in\mathrm{Conv}\R^n$ and let $x\in\R^n$ be a point
+which is not an $\eps$-minimizer. Then the following statements
+are equivalent:
+\begin{enumerate}[label=(\roman*)]
+    \item $d\in\R^n$ is an $\eps$-descent direction for $f$ at $x$.
+    \item $f'_\eps(x;d)<0$.
+    \item $\displaystyle\max_{s\in\partial_\eps f(x)}s^Td<0$.
+\end{enumerate}
+\end{theorem}
+
+Since the essential ingredients are the same as in the case
+$\eps=0$, we may state the analogue of
+\cref{thm:subgradient-projection-descent} without proof.
+
+\begin{theorem}[$\eps$-descent direction via projection]
+\label{thm:epsilon-subgradient-projection}
+Let $x^k\in\R^n$ be a point which is not an $\eps$-minimizer,
+and let $s^k$ solve
+\[
+\min_{s\in\partial_\eps f(x^k)}\frac12\|s\|^2.
+\]
+Then $s^k\neq 0$ and
+\[
+d^k\deff-\frac{s^k}{\|s^k\|}
+\]
+is an $\eps$-descent direction for $f$ at $x^k$. Moreover,
+\[
+f'_\eps(x^k;d^k)=-\|s^k\|,
+\qquad
+f'_\eps(x^k;-s^k)=-\|s^k\|^2.
+\]
+\end{theorem}
+
+\begin{remark}
+As opposed to other $\eps$-relaxations of ordinary concepts,
+being an $\eps$-descent direction is a stronger requirement
+than being a descent direction. Indeed,
+\[
+f'_\eps(x;d)<0\implies f'(x;d)<0.
+\]
+\end{remark}
+
+Suppose that at each iteration we choose an $\eps$-descent
+direction and a step size satisfying
+$f(x^{k+1})<f(x^k)-\eps$. If $f$ admits a lower bound
+$\underline f$, then
+\[
+\underline f\leq f(x^k)<f(x^{k-1})-\eps
+<\cdots<f(x^0)-k\eps,
+\]
+and consequently
+\[
+k<\frac{f(x^0)-\underline f}{\eps},
+\qquad k\geq 1.
+\]
+Thus, unlike in the ordinary descent method, we obtain a
+finite bound on the number of descent steps.
+
+\subsubsection{Theoretical $\eps$-descent method}
+\label{subsubsec:theoretical-epsilon-descent}
+
+Choose $x^0\in\R^n$, $\eps>0$ and set $k=0$.
+
+\begin{enumerate}
+    \item Compute
+    \[
+    s^k=\operatorname{Proj}_{\partial_\eps f(x^k)}(0).
+    \]
+    \item If $s^k=0$, stop: $x^k$ is an $\eps$-minimizer.
+    Otherwise, set
+    \[
+    d^k=-\frac{s^k}{\|s^k\|}.
+    \]
+    \item Determine a step size $\sigma_k>0$ such that
+    \[
+    f(x^k+\sigma_kd^k)<f(x^k)-\eps.
+    \]
+    \item Set $x^{k+1}=x^k+\sigma_kd^k$, increase $k$ by one
+    and return to Step~1.
+\end{enumerate}
+
+By \cref{thm:epsilon-subgradient-projection}, an appropriate
+step size exists whenever the method has not terminated.
+We distinguish two cases:
+\begin{itemize}
+    \item If $f$ is unbounded from below, the method generates
+    an infinite sequence satisfying $f(x^k)\to-\infty$.
+    \item If $f$ is bounded from below, the method terminates
+    after finitely many iterations at an $\eps$-minimizer.
+\end{itemize}
+\end{document}

@@ -1,0 +1,801 @@
+% Editable vector figures for constrained optimization notes.
+% In your document preamble:
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta}
+%   \input{optimization_figures.tex}
+% Then use \NormalConeFigure, \EqualityConstraintFigure, or \SublevelSetFigure
+% inside a figure/center environment, or anywhere in your document.
+
+\definecolor{OptBlue}{HTML}{273E65}
+\definecolor{OptOrange}{HTML}{D77B16}
+\definecolor{OptRose}{HTML}{A34E74}
+
+% 1. Inequality constraints: -grad f(xbar) belongs to the normal cone.
+\newcommand{\NormalConeFigure}{%
+  \begin{tikzpicture}[scale=0.95, >=Stealth, line cap=round,
+      line join=round, font=\small]
+    \coordinate (P) at (0,0);
+    \coordinate (Q) at (2.8,3.5);
+    \coordinate (R) at (5.3,0.8);
+
+    % Feasible triangle and its normal cone at P.
+    \fill[OptOrange,opacity=.12] (P)--(Q)--(R)--cycle;
+    \fill[OptRose,opacity=.13] (P)--(141.34:2.55)
+      arc[start angle=141.34,end angle=278.58,radius=2.55]--cycle;
+    \draw[OptRose,thick,->] (P)--(141.34:2.65);
+    \draw[OptRose,thick,->] (P)--(278.58:2.65);
+
+    % Level curves of f(x_1,x_2)=40(x_1+.95x_2-.15x_2^2)-50.
+    \draw[OptBlue,thick,domain=-1.35:1.85,samples=80]
+      plot ({.15*\x*\x-.95*\x},{\x});
+    \draw[OptBlue,thick,domain=-.45:2.5,samples=80]
+      plot ({.75+.15*\x*\x-.95*\x},{\x});
+    \node[OptBlue,below right] at (1.208,-.45) {$f=-20$};
+    \draw[OptBlue,thick,domain=.35:3.4,samples=80]
+      plot ({2.5+.15*\x*\x-.95*\x},{\x});
+    \node[OptBlue,below right] at (2.186,.35) {$f=50$};
+    \draw[OptBlue,thick,domain=1.05:3.9,samples=80]
+      plot ({3.75+.15*\x*\x-.95*\x},{\x});
+    \node[OptBlue,right] at (2.918,1.05) {$f=100$};
+
+    \draw[OptOrange,very thick] (P)--(Q)--(R)--cycle;
+    \node[OptOrange,above right] at (Q) {$X_{\mathrm{ad}}$};
+    \draw[OptRose,very thick,->] (P)--(-1.55,-1.4725)
+      node[below left,inner sep=1pt] {$-\nabla f(\bar x)$};
+    \node[OptRose,align=center] at (-1.35,-2.35)
+      {$N(\Xad,\x)$};
+    \fill[black] (P) circle (2pt);
+    \node[above right,inner sep=1pt] at (.12,.04) {$\bar x$};
+  \end{tikzpicture}%
+}
+
+% 2. Equality constraints: h(x)=0 is tangent to the innermost level curve.
+\newcommand{\EqualityConstraintFigure}{%
+  \begin{tikzpicture}[scale=0.9, >=Stealth, line cap=round,
+      line join=round, font=\small]
+    \coordinate (P) at (.75,-.75);
+    \draw[black!55,->] (-3.45,0)--(3.55,0) node[right] {$x_1$};
+    \draw[black!55,->] (0,-3.35)--(0,3.35) node[above] {$x_2$};
+
+    % Concentric level curves of f(x_1,x_2)=x_1^2+x_2^2.
+    \foreach \r in {1.06066017,1.95,2.85}{
+      \draw[OptBlue,thick] (0,0) circle[radius=\r];
+    }
+    % h(x_1,x_2)=x_2-x_1+1.5=0.
+    \draw[OptOrange,very thick] (-1.85,-3.35)--(3.75,2.25)
+      node[above right] {$h(x)=0$};
+
+    \draw[OptOrange,very thick,->] (P)--(-2.15,2.15)
+      node[above left] {$\nabla h(\bar x)$};
+    \draw[OptRose,very thick,->] (P)--(2.4,-2.4)
+      node[below right] {$\nabla f(\bar x)$};
+    \fill[black] (P) circle (2pt) node[right,inner sep=3pt] {$\bar x$};
+  \end{tikzpicture}%
+}
+
+% 3. Sublevel set N(f,f(y)) = {x : f(x) <= f(y)}.
+\newcommand{\SublevelSetFigure}{%
+  \begin{tikzpicture}[scale=0.96, >=Stealth, line cap=round,
+      line join=round, font=\small]
+    \coordinate (A) at (1.55,.68);
+    \coordinate (B) at (3.75,.68);
+    \draw[black!65,->] (-2.4,0)--(6.2,0) node[right] {$x$};
+    \draw[black!65,->] (0,-.8)--(0,2.75) node[above] {$f(x)$};
+
+    % The function is drawn as cubic Bezier pieces, with exact crossings.
+    \draw[OptBlue,very thick]
+      (-2.25,1.05) .. controls (-1.35,1.03) and (-.65,2.24) .. (.10,2.24)
+      .. controls (.85,2.24) and (1.15,1.3) .. (A)
+      .. controls (1.95,.06) and (2.35,-.37) .. (2.65,-.37)
+      .. controls (3.05,-.37) and (3.40,.22) .. (B)
+      .. controls (4.25,1.35) and (4.80,2.20) .. (5.9,2.20);
+
+    % Horizontal level f(y) and its two crossings.
+    \draw[OptBlue!55,dashed] (-2.25,.68)--(6.0,.68);
+    \node[OptBlue,below left] at (0,.68) {$f(y)$};
+    \draw[OptBlue!60,dashed] (A)--(1.55,0);
+    \draw[OptBlue!60,dashed] (B)--(3.75,0);
+    \fill[OptBlue] (A) circle (1.6pt);
+    \fill[OptBlue] (B) circle (2pt);
+
+    % Highlight the projection of the sublevel set onto the x-axis.
+    \draw[OptOrange,line width=2.5pt] (1.55,0)--(3.75,0);
+    \draw[OptOrange,thick] (1.55,.12)--(1.55,-.12);
+    \draw[OptOrange,thick] (3.75,.12)--(3.75,-.12);
+    \node[below] at (3.75,-.05) {$y$};
+    \draw[OptOrange,thick] (1.55,-.43)--(1.55,-.63)--(3.75,-.63)--(3.75,-.43);
+    \node[OptOrange,below] at (2.65,-.68) {$N(f,f(y))$};
+  \end{tikzpicture}%
+}
+% Normal cone at the origin of a feasible triangle
+\newcommand{\TriangleNormalConeFigure}{%
+  \begin{tikzpicture}[
+      x=2.5cm, y=2.5cm,
+      >=Stealth, font=\small
+  ]
+
+    % Feasible region
+    \fill[OptRose,opacity=.15]
+      (0,0)--(1,0)--(0,1)--cycle;
+
+    % Normal cone
+    \fill[OptOrange,opacity=.15]
+      (0,0)--(-1.35,0)
+      arc[start angle=180,end angle=270,radius=1.35]
+      --cycle;
+
+    % Coordinate axes
+    \draw[black!60,->]
+      (-1.5,0)--(1.6,0) node[right] {$x_1$};
+    \draw[black!60,->]
+      (0,-1.5)--(0,1.3) node[above] {$x_2$};
+
+    % Boundary of feasible region
+    \draw[OptRose,very thick]
+      (0,0)--(1,0)--(0,1)--cycle;
+
+    \node[OptRose] at (.28,.28) {$X_{\mathrm{ad}}$};
+
+    % Normal cone boundary rays
+    \draw[OptOrange,very thick,->] (0,0)--(-1.4,0);
+    \draw[OptOrange,very thick,->] (0,0)--(0,-1.4);
+
+    % Negative gradient
+    \draw[OptBlue,very thick,->]
+      (0,0)--(-.65,-.65)
+      node[below left] {$-\nabla f(\bar x)$};
+
+    % Minimum
+    \fill[black] (0,0) circle (2pt);
+    \node[above left] at (-.05,.05)
+      {$\bar x=(0,0)$};
+
+    % Axis ticks
+    \draw (1,-.025)--(1,.025) node[below=4pt] {$1$};
+    \draw (-.025,1)--(.025,1) node[left=4pt] {$1$};
+
+    % Normal cone label
+    \node[OptOrange,right] at (.1,-1.1)
+      {$N(X_{\mathrm{ad}},\bar x)
+        \ni -\nabla f(\bar x)$};
+
+  \end{tikzpicture}%
+}
+
+\newcommand{\TangentConeExamples}{%
+  \begin{tikzpicture}[
+      scale=1.4, >=Stealth, font=\small
+  ]
+
+    % EXAMPLE 1: TRIANGLE
+    \begin{scope}
+      % Tangent cone = conic hull
+      \fill[OptRose,opacity=.15]
+        (0,0) rectangle (1.65,1.55);
+
+      % Feasible set
+      \filldraw[fill=OptOrange!35,draw=OptOrange,thick]
+        (0,0)--(1,0)--(0,1)--cycle;
+
+      % Axes and cone boundaries
+      \draw[black!50] (-.2,0)--(0,0);
+      \draw[black!50] (0,-.2)--(0,0);
+      \draw[OptBlue,very thick,->] (0,0)--(1.7,0);
+      \draw[OptBlue,very thick,->] (0,0)--(0,1.6);
+
+      \fill (0,0) circle (1.5pt);
+      \node[below left] at (0,0) {$\bar x$};
+
+      \node[align=center] at (.75,-.6)
+        {$T=\operatorname{cone}(X_{\mathrm{ad}})$\\
+         $=\mathbb R_+^2$};
+    \end{scope}
+
+    % EXAMPLE 2: DISK
+    \begin{scope}[xshift=3.5cm]
+      % Conic hull / tangent half-plane
+      \fill[OptRose,opacity=.15]
+        (-1.35,0) rectangle (1.35,1.55);
+
+      % Feasible disk
+      \filldraw[fill=OptOrange!35,draw=OptOrange,thick]
+        (0,.65) circle (.65);
+
+      % Vertical axis
+      \draw[black!50,->] (0,-.25)--(0,1.6);
+
+      % Boundary of tangent cone
+      \draw[red,very thick,<->]
+        (-1.4,0)--(1.4,0);
+
+      \fill (0,0) circle (1.5pt);
+      \node[below left] at (0,0) {$\bar x$};
+
+      \node[align=center] at (0,-.6)
+        {$T=\mathbb R\times\{0\}$\\
+         $T\neq\operatorname{cone}(X_{\mathrm{ad}})$};
+    \end{scope}
+
+    % EXAMPLE 3: REGION BELOW A PARABOLA
+    \begin{scope}[xshift=5.9cm]
+      % Conic hull
+      \fill[OptRose,opacity=.15]
+        (0,0)--(1.55,0)--(1.55,1.55)--cycle;
+
+      \draw[OptRose,thick,->]
+        (0,0)--(1.6,1.6);
+
+      % Feasible set: 0 <= y <= x^2, 0 <= x <= 1
+      \fill[OptOrange!35]
+        (0,0)
+        plot[domain=0:1,samples=60] (\x,{\x*\x})
+        --(1,0)--cycle;
+
+      \draw[OptOrange,thick]
+        plot[domain=0:1,samples=60] (\x,{\x*\x})
+        --(1,0)--(0,0);
+
+      % Axes
+      \draw[black!50,->] (0,-.2)--(0,1.6);
+      \draw[black!50] (-.2,0)--(0,0);
+
+      % Tangent cone
+      \draw[red,very thick,->]
+        (0,0)--(1.65,0);
+
+      \fill (0,0) circle (1.5pt);
+      \node[below left] at (0,0) {$\bar x$};
+
+      \node[align=center] at (.75,-.6)
+        {$T=\mathbb R_+\times\{0\}$\\
+         $T\neq\operatorname{cone}(X_{\mathrm{ad}})$};
+    \end{scope}
+
+  \end{tikzpicture}%
+}
+
+\newcommand{\GCQExampleFigure}{%
+  \begin{tikzpicture}[scale=1.3, >=Stealth, font=\small]
+
+    % Linearized cone
+    \fill[OptBlue,opacity=.13]
+      (0,0) rectangle (2,2);
+
+    % Common polar cone
+    \fill[OptOrange,opacity=.25]
+      (0,0) rectangle (-2,-2);
+
+    % Coordinate axes
+    \draw[black!60,->] (-2.2,0)--(2.3,0)
+      node[right] {$x_1$};
+    \draw[black!60,->] (0,-2.2)--(0,2.3)
+      node[above] {$x_2$};
+
+    % Polar cone boundaries
+    \draw[OptOrange,thick,->] (0,0)--(-2,0);
+    \draw[OptOrange,thick,->] (0,0)--(0,-2);
+
+    % Tangent cone = feasible set
+    \draw[red,very thick,->] (0,0)--(2,0);
+    \draw[red,very thick,->] (0,0)--(0,2);
+
+    % Labels
+    \node[OptBlue] at (1,1) {$T_{\text{lin}}$};
+    \node[OptOrange] at (-1,-1)
+      {$T^\star=T_{\text{lin}}^\star$};
+
+    \node[red,below] at (1.1,0) {$T=\Xad$};
+
+    \fill (0,0) circle (1.8pt)
+      node[above left] {$\bar x$};
+
+  \end{tikzpicture}%
+}
+
+\newcommand{\NoCQFigure}{%
+  \begin{tikzpicture}[
+      x=3cm,y=2cm,>=Stealth,font=\small
+  ]
+
+    % Feasible region
+    \fill[OptOrange!30]
+      (0,0)
+      plot[domain=0:1,samples=100] (\x,{\x^5})
+      --(1,0)--cycle;
+
+    % Axes
+    \draw[black!60,->] (-1.1,0)--(1.2,0)
+      node[right] {$x_1$};
+    \draw[black!60,->] (0,-1.1)--(0,1.6)
+      node[above] {$x_2$};
+
+    % Constraint boundary
+    \draw[OptBlue,thick,domain=-1:1,samples=100]
+      plot (\x,{\x^5});
+
+    % Level curves of f
+    \foreach \c in {0,.4,.8}{
+      \draw[OptRose,thick,domain=-.85:.85,samples=60]
+        plot (\x,{\x^2+\c});
+    }
+
+    % Polar of linearized cone
+    \draw[OptOrange,very thick,<->]
+      (0,-1.05)--(0,1.45)
+      node[above right] {$T_{\text{lin}}^*$};
+
+    % Gradient
+    \draw[OptRose,very thick,->]
+      (0,0)--(0,-.7)
+      node[below right] {$\nabla f(0)$};
+
+    % Labels
+    \node[OptOrange!80!black] at (.95,.25)
+      {$\Xad$};
+    \fill (0,0) circle (1.5pt)
+      node[below left] {$\bar x$};
+
+  \end{tikzpicture}%
+}
+
+\newcommand{\SupportingHyperplaneFigure}{%
+  \begin{tikzpicture}[scale=1.1,>=Stealth,font=\small]
+
+    \coordinate (O) at (0,0);
+    \coordinate (Z) at (4,1);
+    \coordinate (P) at (3,1);
+    \coordinate (Y) at (1.55,2.55);
+
+    % Convex set
+    \filldraw[fill=OptBlue!10,draw=OptBlue,thick]
+      (.25,2.8)--(2.7,3.6)--(P)--cycle;
+
+    \node[OptBlue] at (2.15,3) {$C$};
+
+    % Coordinate axes
+    \draw[black!60,->] (-.3,0)--(4.7,0);
+    \draw[black!60,->] (0,-.3)--(0,3.8);
+
+    % Position vectors
+    \draw[OptBlue,thick,->] (O)--(Y)
+      node[above left] {$y\in C$};
+
+    \draw[OptBlue,thick,->] (O)--(Z)
+      node[right] {$z$};
+
+    % Normal vector
+    \draw[OptRose,very thick,->]
+      (O)--(1,0) node[midway,below] {$s$};
+
+    \draw[OptRose,very thick,->]
+      (P)--(Z) node[midway,above] {$s$};
+
+    % Supporting hyperplane
+    \draw[OptOrange,dashed,thick]
+      (3,-.4)--(3,3.8)
+      node[above] {$H$};
+
+    % Angles
+    \draw[OptBlue,thick]
+      (1.45,0) arc[start angle=0,end angle=14.04,
+                   radius=1.45];
+    \node[OptBlue] at (7:1.75) {$\alpha$};
+
+    \draw[OptBlue,thick]
+      (.65,0) arc[start angle=0,end angle=58.7,
+                  radius=.65];
+    \node[OptBlue] at (42:.9) {$\tilde\alpha$};
+
+    % Points
+    \fill (O) circle (1.5pt);
+    \fill (P) circle (1.8pt)
+      node[below left] {$\tilde z$};
+    \fill (Z) circle (1.8pt);
+
+  \end{tikzpicture}%
+}
+
+\newcommand{\BoundaryConvexExampleFigure}{%
+\begin{tikzpicture}[scale=1.3,>=Stealth,font=\small]
+    % axes
+    \draw[black!60,->] (-1.4,0)--(1.4,0) node[right] {$x$};
+    \draw[black!60,->] (0,-0.2)--(0,2.4) node[above] {$f(x)$};
+
+    % parabola on (-1,1)
+    \draw[OptBlue,very thick,domain=-1:1,samples=200]
+        plot (\x,{\x*\x});
+
+    % open circles at the parabola endpoints
+    \filldraw[fill=white,draw=OptBlue,thick] (-1,1) circle (2pt);
+    \filldraw[fill=white,draw=OptBlue,thick] (1,1) circle (2pt);
+
+    % filled endpoint values
+    \filldraw[OptRose] (-1,2) circle (2.2pt);
+    \filldraw[OptRose] (1,2) circle (2.2pt);
+
+    % dashed guides
+    \draw[black!25,dashed] (-1,0)--(-1,2);
+    \draw[black!25,dashed] (1,0)--(1,2);
+    \draw[black!25,dashed] (-1,1)--(0,1);
+    \draw[black!25,dashed] (0,2)--(1,2);
+
+    % ticks
+    \draw (-1,0.04)--(-1,-0.04) node[below] {$-1$};
+    \draw (1,0.04)--(1,-0.04) node[below] {$1$};
+    \draw (0.04,1)--(-0.04,1) node[left] {$1$};
+    \draw (0.04,2)--(-0.04,2) node[left] {$2$};
+
+\end{tikzpicture}%
+}
+
+\newcommand{\InsufficientStepSizeFigure}{%
+  \begin{tikzpicture}[
+      x=5.5cm,y=3.5cm,>=Stealth,font=\small
+  ]
+
+    % Axes
+    \draw[black!60,->] (-.25,0)--(1.2,0)
+      node[right] {$x$};
+    \draw[black!60,->] (0,-.1)--(0,1.3)
+      node[above] {$f(x)$};
+
+    % Objective function
+    \draw[OptBlue,very thick,domain=-.23:1.12,samples=100]
+      plot (\x,{\x*\x});
+    \node[OptBlue,right] at (1.12,1.2544) {$f(x)=x^2$};
+
+    % True minimizer
+    \fill[OptBlue] (0,0) circle (2pt)
+      node[below left] {$\bar x=0$};
+
+    % Limit point
+    \draw[OptOrange,dashed] (.5,0)--(.5,.25);
+    \fill[OptOrange] (.5,.25) circle (2pt);
+    \node[OptOrange,below] at (.5,0)
+      {$x^\infty=\frac12$};
+
+    % Iterates
+    \foreach \a in {1,.75,.625,.5625,.53125,.515625}{
+      \fill[OptRose] (\a,{\a*\a}) circle (1.5pt);
+    }
+
+    % Labels
+    \node[OptRose,left] at (1,1) {$x^0$};
+    \node[OptRose,above left] at (.75,.5625) {$x^1$};
+    \node[OptRose,above left] at (.625,.390625) {$x^2$};
+
+    % Descent direction
+    \draw[OptRose,thick,->] (.98,.12)--(.77,.12);
+    \draw[OptRose,thick,->] (.74,.12)--(.635,.12);
+    \draw[OptRose,thick,->] (.62,.12)--(.57,.12);
+
+  \end{tikzpicture}%
+}
+
+\newcommand{\DescentAngleFailureFigure}{%
+  \begin{tikzpicture}[scale=3.3,>=Stealth,font=\small]
+
+    % Axes
+    \draw[black!50,->] (-1.15,0)--(1.7,0)
+      node[right] {$x_1$};
+    \draw[black!50,->] (0,-1.15)--(0,1.2)
+      node[above] {$x_2$};
+
+    % Level curves
+    \foreach \r in {.25,.5,.75,1}{
+      \draw[OptBlue,thick] (0,0) circle (\r);
+    }
+
+    % Minimizer
+    \fill[OptBlue] (0,0) circle (1.8pt)
+      node[below left] {$\bar x$};
+
+    % Gradient at the initial point
+    \draw[OptRose,very thick,->] (1,0)--(1.5,0)
+      node[above] {$\nabla f(x^0)$};
+
+    % Initial descent direction
+    \draw[OptOrange,thick,->] (1,0)--(.875,.99216)
+      node[above] {$d^0$};
+
+    % First iterates (exact line search)
+    \draw[OptOrange,very thick]
+      (1,0)
+      --(.984375,.124020)
+      --(.972794,.184938)
+      --(.966067,.215143)
+      --(.962470,.230183)
+      --(.960613,.237688)
+      --(.958717,.245183);
+
+    \foreach \a/\b in {
+        1/0,
+        .984375/.124020,
+        .972794/.184938,
+        .966067/.215143
+    }{
+      \fill[OptOrange] (\a,\b) circle (1.4pt);
+    }
+
+    % Limit point
+    \fill[red!75!black] (.958717,.245183) circle (2pt);
+
+    % Labels
+    \node[below right] at (1,0) {$x^0$};
+    \node[right] at (.984375,.124020) {$x^1$};
+    \node[red!75!black,above left] at (.958717,.245183)
+      {$x^\infty$};
+
+    \node[OptBlue] at (-.55,-.9)
+      {$f(x)=\frac12\|x\|^2$};
+
+  \end{tikzpicture}%
+}
+
+% Exact and approximate subdifferentials for f(x)=max{x_1,x_2} at x=(1,0)^T.
+\newcommand{\MaxEpsSubdiffFigure}{%
+  \begin{tikzpicture}[scale=4.0,>=Stealth,line cap=round,line join=round,font=\small]
+    % Axes
+    \draw[black!55,->] (-0.05,0)--(1.08,0) node[right] {$s_1$};
+    \draw[black!55,->] (0,-0.05)--(0,1.08) node[above] {$s_2$};
+
+    % Simplex edge s_1+s_2=1
+    \draw[OptBlue!50,dashed] (1,0)--(0,1);
+    \node[OptBlue,above left] at (0.55,0.45) {$s_1+s_2=1$};
+
+    % Endpoints and labels
+    \fill[OptBlue] (1,0) circle (0.45pt) node[below right=1pt] {$\,(1,0)$};
+    \fill[OptBlue] (0,1) circle (0.45pt) node[above left=1pt] {$(0,1)$};
+
+    % Exact subdifferential at x=(1,0)
+    \fill[OptRose] (1,0) circle (1.1pt);
+    \node[OptRose,below] at (0.86,-0.10) {$\partial f(x)$};
+
+    % Approximate subdifferential for epsilon=0.45
+    \draw[OptOrange,line width=1.15pt] (1,0)--(0.55,0.45);
+    \fill[OptOrange] (0.55,0.45) circle (0.55pt);
+    \node[OptOrange,right] at (0.58,0.34) {$\partial_{\varepsilon}f(x)$};
+
+    % Helper dashed lines
+    \draw[black!35,dashed] (0.55,0)--(0.55,0.45);
+    \draw[black!35,dashed] (0,0.45)--(0.55,0.45);
+    \node[black!65,below] at (0.55,0) {$1-\varepsilon$};
+    \node[black!65,left] at (0,0.45) {$\varepsilon$};
+
+    % Point x information
+    \node[align=left] at (0.18,0.17) {$x=(1,0)^T$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\LinearizationErrorFigure}{%
+  \begin{tikzpicture}[x=1.13cm,y=0.98cm,>=Stealth,
+      line cap=round,line join=round,font=\small]
+    \def\baseY{-0.9}
+    \def\baseX{1.55}
+    \pgfmathsetmacro{\valY}{1+0.2*(\baseY)^2-0.5*(\baseY)}
+    \pgfmathsetmacro{\valX}{1+0.2*(\baseX)^2+0.5*(\baseX)}
+    \pgfmathsetmacro{\slopeY}{0.4*(\baseY)-0.5}
+    \pgfmathsetmacro{\slopeX}{0.4*(\baseX)+0.5}
+    \pgfmathsetmacro{\valGY}{\valY+\slopeY*(\baseX-\baseY)}
+    \def\extraError{0.35}
+    \pgfmathsetmacro{\valGE}{\valGY-\extraError}
+    \def\domL{-1.85}
+    \def\domR{2.15}
+
+    % Identical axes, function and exact supporting lines in both panels.
+    \foreach \panel in {0,1}{%
+      \begin{scope}[xshift={\panel*7.25cm}]
+        \draw[black!50,->] (-2.0,0)--(3.30,0) node[right] {$z$};
+        \draw[black!50,->] (0,-1.65)--(0,3.25);
+        \draw[black!35,densely dashed] (\baseY,0)--(\baseY,\valY);
+        \draw[black!35,densely dashed] (\baseX,0)--(\baseX,\valX);
+        % Supporting lines, drawn with exact endpoints.
+        \draw[OptOrange,thick]
+          (\domL,{\valY+\slopeY*(\domL-\baseY)})--
+          (\domR,{\valY+\slopeY*(\domR-\baseY)});
+        \draw[OptRose,thick]
+          (\domL,{\valX+\slopeX*(\domL-\baseX)})--
+          (\domR,{\valX+\slopeX*(\domR-\baseX)});
+        \ifnum\panel=1\relax
+          % The epsilon-minorant has the same slope as g_y, but lies
+          % below it by epsilon-e(x,y,s_y)=0.35.
+          \draw[OptOrange,thick,dashed]
+            (\domL,{\valY+\slopeY*(\domL-\baseY)-\extraError})--
+            (\domR,{\valY+\slopeY*(\domR-\baseY)-\extraError});
+        \fi
+        % Convex graph on top of the supporting lines.
+        \draw[OptBlue,very thick,domain=-1.85:0,samples=65]
+          plot (\x,{1+0.2*\x*\x-0.5*\x});
+        \draw[OptBlue,very thick,domain=0:2.15,samples=65]
+          plot (\x,{1+0.2*\x*\x+0.5*\x});
+        \fill[OptBlue] (\baseY,\valY) circle (1.6pt);
+        \fill[OptBlue] (\baseX,\valX) circle (1.6pt);
+        \node[below] at (\baseY,0) {$y$};
+        \node[below] at (\baseX,0) {$x$};
+        \node[OptBlue,above right,inner sep=1pt] at (2.15,3.0) {$f$};
+        \node[OptOrange,anchor=west,inner sep=1pt] at (-1.92,2.72) {$g_y$};
+        \node[OptRose,anchor=west,inner sep=1pt] at (-1.95,-1.12) {$g_x$};
+
+        \ifnum\panel=0\relax
+          \node[align=center,font=\small\bfseries] at (0.65,3.98)
+            {(a) Exact subgradients};
+          \node[OptOrange] at (-0.93,3.50) {$s_y\in\partial f(y)$};
+          \node[OptRose] at (1.65,3.50) {$s_x\in\partial f(x)$};
+        \else
+          \node[align=center,font=\small\bfseries] at (0.65,3.98)
+            {(b) Exact and approximate at $x$};
+          \node[OptOrange] at (-0.93,3.50) {$s_y\in\partial_\varepsilon f(x)$};
+          \node[OptRose] at (1.65,3.50) {$s_x\in\partial f(x)$};
+          % The three values at x and their vertical differences.
+          \draw[black!35,densely dashed] (\baseX,\valX)--(3.08,\valX);
+          \draw[OptOrange!65,densely dashed] (\baseX,\valGY)--(2.43,\valGY);
+          \draw[OptOrange!65,densely dashed] (\baseX,\valGE)--(3.08,\valGE);
+          \fill[OptOrange] (\baseX,\valGY) circle (1.5pt);
+          \fill[OptOrange] (\baseX,\valGE) circle (1.5pt);
+          \draw[OptOrange,thick,<->] (2.43,\valGY)--(2.43,\valX)
+            node[midway,left,inner sep=1pt] {$e$};
+          \draw[OptBlue,thick,<->] (3.08,\valGE)--(3.08,\valX)
+            node[midway,right,inner sep=1pt] {$\varepsilon$};
+          \node[OptOrange,anchor=east,inner sep=1pt] at (1.5,-1.42) {$g_\varepsilon$};
+          \draw[OptOrange,thin,->] (1.48,-1.30)--(1.95,{\valY+\slopeY*(1.95-\baseY)-\extraError});
+        \fi
+      \end{scope}
+    }%
+  \end{tikzpicture}%
+}
+
+% Geometric interpretation of the epsilon-difference quotient.
+\newcommand{\EpsilonDifferenceQuotientFigure}{%
+  \begin{tikzpicture}[scale=1.15,>=Stealth,font=\small]
+    \draw[black!60,->] (-.15,0)--(5.05,0) node[right] {$t$};
+    \draw[black!60,->] (0,-.1)--(0,3.55);
+
+    % Convex function along the direction d.
+    \draw[OptBlue,very thick,domain=0:4.7,samples=80]
+      plot (\x,{1+2/(1+\x)})
+      node[right] {$f(x+td)$};
+
+    % Modified secant line.
+    \draw[OptRose,very thick] (0,2.3)--(4.5,.875)
+      node[below right] {$\text{slope}=q_\eps(t)$};
+
+    \draw[black!40,dashed] (2,0)--(2,1.66667);
+    \fill[OptBlue] (0,3) circle (1.7pt)
+      node[left] {$f(x)$};
+    \fill[OptRose] (0,2.3) circle (1.7pt)
+      node[left] {$f(x)-\eps$};
+    \fill[OptRose] (2,1.66667) circle (1.8pt);
+    \node[below] at (2,0) {$t$};
+
+    \draw[OptOrange,<->,thick] (.13,2.3)--(.13,3)
+      node[midway,right] {$\eps$};
+  \end{tikzpicture}%
+}
+
+% Possible asymptotic behaviour of q_epsilon.
+\newcommand{\EpsilonQuotientBehaviourFigure}{%
+  \begin{tikzpicture}[x=1.35cm,y=1.15cm,>=Stealth,font=\small]
+    \draw[black!60,->] (0,0)--(5.55,0)
+      node[right] {$t$};
+    \draw[black!60,->] (0,0)--(0,4.4)
+      node[above] {$q_\eps(t)$};
+
+    % Lower bound given by the ordinary directional derivative.
+    \draw[black!45,dashed] (0,.5)--(5.3,.5)
+      node[right] {$f'(x;d)$};
+
+    % Case 1: the infimum is attained.
+    \draw[OptRose,very thick,domain=.26:5.15,samples=100]
+      plot (\x,{.5+.45*\x+.9/\x});
+
+    % Case 2: the infimum is approached asymptotically.
+    \draw[OptOrange,very thick,domain=.25:5.15,samples=100]
+      plot (\x,{.5+.9/\x});
+
+    \draw[OptRose,dashed]
+      (1.414214,0)--(1.414214,1.772792);
+    \fill[OptRose] (1.414214,1.772792) circle (1.8pt)
+      node[above right] {Minimum};
+
+    \node[below] at (1.414214,0) {$t^*$};
+    \node[OptRose,above left] at (5.15,2.99226)
+      {$q_\eps(t)\to+\infty$};
+    \node[OptOrange,above] at (4,.78)
+      {Finite limit};
+  \end{tikzpicture}%
+}
+
+% Minimization of the modified secant slope.
+\newcommand{\EpsilonMinimumSlopeFigure}{%
+  \begin{tikzpicture}[scale=1.25,>=Stealth,font=\small]
+    \draw[black!60,->] (-.1,0)--(5.15,0)
+      node[right] {$t$};
+    \draw[black!60,->] (0,-.1)--(0,3.2);
+
+    % Several candidate secant lines.
+    \foreach \a in {.5,1,3,4.2}{
+      \pgfmathsetmacro{\b}{.25*(\a-3)^2+.4}
+      \draw[OptRose!40,thin] (0,1.65)--(\a,\b);
+      \fill[OptRose!55] (\a,\b) circle (1.4pt);
+    }
+
+    % Convex function.
+    \draw[OptBlue,very thick,domain=0:4.9,samples=100]
+      plot (\x,{.25*(\x-3)^2+.4})
+      node[right] {$f(x+td)$};
+
+    % Secant attaining the minimum slope.
+    \draw[OptRose,very thick] (0,1.65)--(3.1,.1);
+    \draw[black!40,dashed] (2,0)--(2,.65);
+
+    \fill[OptBlue] (0,2.65) circle (1.6pt)
+      node[left] {$f(x)$};
+    \fill[OptRose] (0,1.65) circle (1.7pt)
+      node[left] {$f(x)-\eps$};
+    \fill[OptRose] (2,.65) circle (1.9pt);
+
+    \node[below] at (2,0) {$t^*$};
+    \node[OptRose,above right] at (2.65,1.65)
+      {$f'_\eps(x;d)=q_\eps(t^*)$};
+    \draw[OptRose,->,thin] (2.65,1.65)--(1.5,.9);
+  \end{tikzpicture}%
+}
+
+% Epsilon-minimizers of the absolute value function.
+\newcommand{\EpsilonMinimizerFigure}{%
+  \begin{tikzpicture}[scale=1.1,>=Stealth,font=\small]
+
+    % Left: epsilon-sublevel set.
+    \begin{scope}
+      \fill[OptOrange,opacity=.13]
+        (-.85,.85)--(0,0)--(.85,.85)--cycle;
+
+      \draw[black!60,->] (-1.9,0)--(2.05,0)
+        node[right] {$x$};
+      \draw[black!60,->] (0,-.25)--(0,2.1);
+
+      \draw[OptBlue,very thick]
+        (-1.65,1.65)--(0,0)--(1.65,1.65)
+        node[above right] {$f$};
+
+      \draw[OptRose,dashed] (-1.65,.85)--(1.65,.85)
+        node[right] {$\eps$};
+
+      \foreach \a in {-.85,.85}{
+        \draw[black!40,dashed] (\a,0)--(\a,.85);
+        \fill[OptRose] (\a,.85) circle (1.5pt);
+      }
+
+      \draw[OptOrange,line width=2pt] (-.85,0)--(.85,0);
+      \node[below] at (-.85,0) {$-\eps$};
+      \node[below] at (.85,0) {$\eps$};
+    \end{scope}
+
+    % Right: equivalent characterization using f+epsilon.
+    \begin{scope}[xshift=5.1cm]
+      \draw[black!60,->] (-1.9,0)--(2.05,0)
+        node[right] {$x$};
+      \draw[black!60,->] (0,-.25)--(0,2.7);
+
+      \draw[OptBlue,very thick]
+        (-1.65,1.65)--(0,0)--(1.65,1.65)
+        node[right] {$f$};
+
+      \draw[OptRose,very thick]
+        (-1.65,2.5)--(0,.85)--(1.65,2.5)
+        node[right] {$f+\eps$};
+
+      \draw[black!45,dashed] (-.85,.85)--(.85,.85);
+
+      \foreach \a in {-.85,.85}{
+        \draw[black!40,dashed] (\a,0)--(\a,.85);
+        \fill[OptBlue] (\a,.85) circle (1.5pt);
+      }
+
+      \draw[OptOrange,line width=2pt] (-.85,0)--(.85,0);
+      \node[below] at (-.85,0) {$-\eps$};
+      \node[below] at (.85,0) {$\eps$};
+    \end{scope}
+
+  \end{tikzpicture}%
+}
