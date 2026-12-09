@@ -23,3 +23,8 @@
 \contentsline {subsubsection}{\numberline {3.5.3}Projection onto the approximate $\varepsilon $-subdifferential}{49}{subsubsection.3.5.3}%
 \contentsline {paragraph}{KKT conditions.}{49}{section*.31}%
 \contentsline {subsubsection}{\numberline {3.5.4}Goals and guarantees for the method}{50}{subsubsection.3.5.4}%
+\contentsline {subsubsection}{\numberline {3.5.5}The bundle algorithm}{50}{subsubsection.3.5.5}%
+\contentsline {subsubsection}{\numberline {3.5.6}Step-size rules: the Powell--Wolfe conditions}{51}{subsubsection.3.5.6}%
+\contentsline {subsubsection}{\numberline {3.5.7}Step-size rules for the bundle method}{52}{subsubsection.3.5.7}%
+\contentsline {paragraph}{Derivation of the model bound.}{52}{section*.33}%
+\contentsline {paragraph}{Serious step.}{53}{section*.34}%

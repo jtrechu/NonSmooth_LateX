@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.10.17)  8 DEC 2026 15:15
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.10.17)  9 DEC 2026 14:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1076,7 +1076,7 @@ File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 [26]
 
 [27]
-<descent_spiral.pdf, id=381, 427.89012pt x 416.92564pt>
+<descent_spiral.pdf, id=353, 427.89012pt x 416.92564pt>
 File: descent_spiral.pdf Graphic file (type pdf)
 <use descent_spiral.pdf>
 Package pdftex.def Info: descent_spiral.pdf  used on input line 1729.
@@ -1121,7 +1121,7 @@ Missing character: There is no n in font nullfont!
 Missing character: There is no t in font nullfont!
 Missing character: There is no = in font nullfont!
 Missing character: There is no ] in font nullfont!
-<nonsmooth_paraboloid_3d_kinkclear.pdf, id=455, 474.91739pt x 479.53001pt>
+<nonsmooth_paraboloid_3d_kinkclear.pdf, id=429, 474.91739pt x 479.53001pt>
 File: nonsmooth_paraboloid_3d_kinkclear.pdf Graphic file (type pdf)
 <use nonsmooth_paraboloid_3d_kinkclear.pdf>
 Package pdftex.def Info: nonsmooth_paraboloid_3d_kinkclear.pdf  used on input l
@@ -1138,7 +1138,7 @@ ine 2155.
 [37]
 
 [38]
-<max_function_surface.pdf, id=502, 357.10416pt x 358.1352pt>
+<max_function_surface.pdf, id=476, 357.10416pt x 358.1352pt>
 File: max_function_surface.pdf Graphic file (type pdf)
 <use max_function_surface.pdf>
 Package pdftex.def Info: max_function_surface.pdf  used on input line 2476.
@@ -1193,26 +1193,32 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 
 [49]
 
-[50] (Notes_NonSmooth.aux)
+[50]
+
+[51]
+Underfull \hbox (badness 1917) in paragraph at lines 3364--3370
+[]\T1/lmr/m/it/10.95 Remark \T1/lmr/m/n/10.95 3.33 (Or-di-nary ver-sus $\OML/lm
+m/m/it/10.95 "$\T1/lmr/m/n/10.95 -directional deriva-tive)\T1/lmr/m/it/10.95 . 
+[]\T1/lmr/m/n/10.95 The hand-writ-ten in-equal-ity
+ []
+
+
+
+[52]
+
+[53] (Notes_NonSmooth.aux)
  ***********
 LaTeX2e <2025-06-01> patch level 1
 L3 programming layer <2025-09-02>
  ***********
-
-
-Package rerunfilecheck Warning: File `Notes_NonSmooth.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
-
-Package rerunfilecheck Info: Checksums for `Notes_NonSmooth.out':
-(rerunfilecheck)             Before: A1818D1D639184FA50897B2947AC4957;6113
-(rerunfilecheck)             After:  4DFF48884CFBEB43D0353571B0BCE5CB;4166.
+Package rerunfilecheck Info: File `Notes_NonSmooth.out' has not changed.
+(rerunfilecheck)             Checksum: 4DFF48884CFBEB43D0353571B0BCE5CB;4166.
  ) 
 Here is how much of TeX's memory you used:
- 32603 strings out of 468081
- 625266 string characters out of 5425788
- 989546 words of memory out of 5000000
- 60562 multiletter control sequences out of 15000+600000
+ 32806 strings out of 468081
+ 629454 string characters out of 5425788
+ 990598 words of memory out of 5000000
+ 60742 multiletter control sequences out of 15000+600000
  730935 words of font info for 109 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  102i,15n,107p,1014b,959s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1238,9 +1244,9 @@ rec/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C:/Users/jtr
 ec/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/jtre
 c/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
 
-Output written on Notes_NonSmooth.pdf (50 pages, 1049786 bytes).
+Output written on Notes_NonSmooth.pdf (53 pages, 1067811 bytes).
 PDF statistics:
- 804 PDF objects out of 1000 (max. 8388607)
- 250 named destinations out of 1000 (max. 500000)
- 16068 words of extra memory for PDF output out of 17280 (max. 10000000)
+ 828 PDF objects out of 1000 (max. 8388607)
+ 273 named destinations out of 1000 (max. 500000)
+ 16012 words of extra memory for PDF output out of 17280 (max. 10000000)
 

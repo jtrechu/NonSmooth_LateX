@@ -839,3 +839,36 @@
           node[right,black] {$\bar f=\max_i g_i$};
   \end{tikzpicture}%
 }
+
+\newcommand{\BundlePowellWolfeFigure}{%
+  \begin{tikzpicture}[x=1.65cm,y=1.5cm,>=Stealth,font=\small,
+      line cap=round,line join=round]
+      % phi(t)=.25*(t-3)^2+.45, m2=.5, hat sigma=1.5, t*=3.
+      \draw[black!60,->] (-.25,0)--(4.65,0) node[right] {$t$};
+      \draw[black!60,->] (0,-.12)--(0,3.2) node[above] {$\varphi(t)$};
+      \draw[OptBlue,very thick,domain=0:4.45,samples=100]
+          plot (\x,{.25*(\x-3)*(\x-3)+.45});
+      % Tangents at the origin and at the selected step.
+      \draw[OptRose,dashed,domain=0:1.55]
+          plot (\x,{2.7-1.5*\x});
+      \draw[OptOrange,thick,domain=.85:2.55]
+          plot (\x,{1.0125-.75*(\x-1.5)});
+      \draw[black!45,densely dotted] (1.5,0)--(1.5,1.0125);
+      \draw[black!45,densely dotted] (3,0)--(3,.45);
+      \draw[OptOrange,very thick] (1.5,0)--(3,0);
+      \fill[OptBlue] (0,2.7) circle (1.6pt);
+      \fill[OptOrange] (1.5,1.0125) circle (1.8pt);
+      \fill[OptBlue] (3,.45) circle (1.6pt);
+      \foreach \a/\lab in {0/0,1.5/\hat\sigma,3/t_*}{
+          \draw[black!60] (\a,.035)--(\a,-.035);
+          \node[below=2pt] at (\a,0) {$\lab$};
+      }
+      \node[OptRose,anchor=west] at (.21,2.7) {slope $\varphi'(0)$};
+      \node[OptOrange,anchor=west,align=left] at (1.64,1.46)
+          {slope $m_2\varphi'(0)$};
+      \node[OptBlue,above] at (4.22,.92) {$\varphi$};
+      \draw[OptOrange,thin] (1.5,-.35)--(1.5,-.42)--(3,-.42)--(3,-.35);
+      \node[OptOrange,below,align=center] at (2.25,-.46)
+          {$\varphi'(t)\geq m_2\varphi'(0)$\\before the minimum};
+  \end{tikzpicture}%
+}

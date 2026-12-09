@@ -3199,4 +3199,217 @@ $d^k=-\tilde s_k$, one may instead stop when
 \]
 for a prescribed tolerance $\eta>0$. This is a numerical stopping
 criterion rather than the exact $\eps$-optimality guarantee above.
+
+\subsubsection{The bundle algorithm}
+\label{subsubsec:bundle-algorithm}
+
+We can now formulate the algorithm based on the approximation
+$S_{k,\eps}$ of the $\eps$-subdifferential.
+\begin{enumerate}[label=\textbf{\arabic*.},start=0]
+    \item \textbf{Parameters.} Choose $\eps>0$, $\eta>0$,
+    $\ell_{\max}\geq2$, $0<m_1<m_2<1$ and $0<m_3<1$.
+    \item \textbf{Initialization.} Choose $x^0\in\R^n$ and
+    $s_1\in\partial f(x^0)$. Set $k=0$, $\ell=1$,
+    $\alpha_1^0=0$ and $S_0=\{s_1\}$.
+    \item \textbf{Projection.} Determine
+    \[
+        \tilde s_k=\operatorname{Proj}_{S_{k,\eps}}(0),\qquad
+        \tilde\alpha_k=\sum_{i\in I_k}\tilde\beta_i\alpha_i^k,
+        \qquad d^k=-\tilde s_k.
+    \]
+    Solving \eqref{eq:bundle-quadratic-program} gives the coefficients
+    $\tilde\beta_i$ and a corresponding KKT multiplier $\nu_k\geq0$
+    satisfying \eqref{eq:bundle-kkt-reduced}.
+    \item \textbf{Stopping criterion and search direction.}
+    If $\|\tilde s_k\|\leq\eta$, stop. Otherwise, use the search
+    direction $d^k=-\tilde s_k$ and set
+    \begin{equation}\label{eq:bundle-search-value}
+        v_k=-\|d^k\|^2-\nu_k\eps<0.
+    \end{equation}
+    \item \textbf{Step size.} Determine a step size $\sigma_k>0$,
+    a trial point $\hat x^{k+1}=x^k+\sigma_kd^k$ and a subgradient
+    $\hat s_{k+1}\in\partial f(\hat x^{k+1})$. The corresponding
+    linearization error at the current iterate is
+    \[
+        \hat\alpha_{k+1}=f(x^k)-f(\hat x^{k+1})
+            +\sigma_k\hat s_{k+1}^Td^k.
+    \]
+    Distinguish two possibilities:
+    \begin{itemize}
+        \item \emph{Serious step:} accept the trial point and set
+        $x^{k+1}=\hat x^{k+1}$.
+        \item \emph{Null step:} keep the current iterate, i.e.
+        $x^{k+1}=x^k$.
+    \end{itemize}
+    \item \textbf{Bundle update.} Determine the new bundle $S_{k+1}$
+    and its linearization errors at $x^{k+1}$. Set $k\gets k+1$
+    and return to Step~2.
+\end{enumerate}
+
+It remains to specify the step-size rules and the construction of the
+new bundle. The parameter $m_3$ and the bundle size limit $\ell_{\max}$
+will be used in the subsequent specification of the method; their
+roles are not yet made explicit here.
+
+\subsubsection{Step-size rules: the Powell--Wolfe conditions}
+\label{subsubsec:bundle-powell-wolfe}
+
+Recall from smooth optimization the \emph{Powell--Wolfe conditions}.
+Given a descent direction $d$, choose $\sigma>0$ satisfying
+\begin{align}
+    f(x+\sigma d)-f(x)&\leq m_1\sigma\nabla f(x)^Td,
+        \label{eq:bundle-smooth-armijo}\\
+    \nabla f(x+\sigma d)^Td&\geq m_2\nabla f(x)^Td,
+        \label{eq:bundle-smooth-curvature}
+\end{align}
+where $0<m_1<m_2<1$. The first condition is equivalent to
+\[
+    q_0(\sigma)\deff\frac{f(x+\sigma d)-f(x)}{\sigma}
+        \leq m_1\nabla f(x)^Td.
+\]
+By convexity, $q_0$ is nondecreasing, so this condition imposes a
+restriction against excessively large step sizes.
+
+Consider the function $\varphi(t)=f(x+td)$, which is convex by
+convexity of $f$. In the differentiable case,
+\[
+    \varphi'(0)=f'(x;d)=\nabla f(x)^Td<0,
+\]
+so $\varphi$ initially decreases. Its derivative is nondecreasing
+and, as long as it remains negative, $\varphi$ is still decreasing.
+If $\varphi$ is continuously differentiable and bounded from below
+on $[0,\infty)$, there exists $\hat\sigma>0$ such that
+\[
+    \varphi'(\hat\sigma)=m_2\varphi'(0),\qquad 0<m_2<1.
+\]
+Indeed, otherwise continuity would imply
+$\varphi'(t)<m_2\varphi'(0)<0$ for every $t>0$, contradicting
+boundedness from below. At this point,
+\[
+    \varphi'(0)<\varphi'(\hat\sigma)<0,
+    \qquad \frac{\varphi'(\hat\sigma)}{\varphi'(0)}=m_2<1.
+\]
+Thus the derivative is less negative than at the initial point,
+without having passed a line-search minimizer. Moreover, by convexity,
+\[
+    \frac{\varphi(\hat\sigma)-\varphi(0)}{\hat\sigma}
+    \leq\varphi'(\hat\sigma)=m_2\varphi'(0)<m_1\varphi'(0).
+\]
+Consequently, this choice satisfies both conditions. The curvature
+condition prevents excessively small steps, whereas the sufficient
+decrease condition guards against excessively large ones. The weak
+Powell--Wolfe conditions themselves do not rule out passing a
+line-search minimizer; it is the particular choice of
+$\hat\sigma$ above that stays before it.
+
+\begin{figure}[ht]
+    \centering
+    \BundlePowellWolfeFigure
+    \caption{Illustration of the smooth line search. The point
+    $\hat\sigma$ satisfies $\varphi'(\hat\sigma)=m_2\varphi'(0)$
+    and lies before the line-search minimizer $t_*$.
+    The highlighted interval satisfies the curvature condition
+    without passing the minimizer.}
+    \label{fig:bundle-powell-wolfe}
+\end{figure}
+
+\subsubsection{Step-size rules for the bundle method}
+\label{subsubsec:bundle-serious-null-steps}
+
+In the nonsmooth case, by \cref{thm:support-function}, we have
+\[
+    f'(x+\sigma d;d)=\max_{s\in\partial f(x+\sigma d)}s^Td
+        \geq\hat s^Td,
+    \qquad \hat s\in\partial f(x+\sigma d).
+\]
+This motivates replacing the curvature condition by the computable
+condition $\hat s_{k+1}^Td^k\geq m_2v_k$, where $v_k$ is defined
+in \eqref{eq:bundle-search-value}.
+
+For the first condition, the natural nonsmooth analogue is
+\[
+    f(x+\sigma d)-f(x)\leq m_1\sigma f'(x;d).
+\]
+However, the directional derivative $f'(x;d)$ is generally unknown.
+We therefore use the quantity $v_k$ obtained from the bundle.
+
+\paragraph{Derivation of the model bound.}
+By \eqref{eq:bundle-kkt-reduced}, for every $i\in I_k$,
+\[
+    \tilde s_k^Ts_i+\nu_k\alpha_i^k
+        \geq\|\tilde s_k\|^2+\nu_k\eps.
+\]
+Since $d^k=-\tilde s_k$, this is equivalent to
+\begin{equation}\label{eq:bundle-model-slope-bound}
+    s_i^Td^k\leq -\|\tilde s_k\|^2-\nu_k\eps
+        +\nu_k\alpha_i^k=v_k+\nu_k\alpha_i^k.
+\end{equation}
+Assume $\bar f(x^k)=f(x^k)$, as in the bundle construction. The
+active affine minorants at $x^k$ are precisely those for which
+$\alpha_i^k=0$. Hence the directional derivative of the piecewise
+affine model satisfies
+\[
+    \bar f'(x^k;d^k)
+        =\max_{i\in I_k:\,\alpha_i^k=0}s_i^Td^k\leq v_k<0.
+\]
+In particular, $d^k$ is a descent direction for the model. The same
+bound gives, for $t>0$ with $t\nu_k\leq1$,
+\[
+    \bar f(x^k+td^k)-f(x^k)
+    =\max_{i\in I_k}\{ts_i^Td^k-\alpha_i^k\}
+    \leq tv_k.
+\]
+
+\begin{remark}[Ordinary versus $\eps$-directional derivative]
+The handwritten inequality $f'(x^k;d^k)\geq v_k$ does not hold in
+general. For example, take $f(x)=x^2/2$, $x^k=1$, the bundle
+points $1$ and $1/2$, and $\eps=1/4$. The corresponding subgradients
+are $1$ and $1/2$, and their linearization errors are $0$ and $1/8$.
+Then $\tilde s_k=1/2$, $\nu_k=0$, $v_k=-1/4$, whereas
+$f'(1;-1/2)=-1/2<v_k$.
+
+For the $\eps$-directional derivative, however, the lower bound is
+valid: by \cref{lem:bundle-inner-approximation,thm:epsilon-directional-derivative},
+\[
+    f'_\eps(x^k;d^k)
+    =\max_{s\in\partial_\eps f(x^k)}s^Td^k
+    \geq\tilde s_k^Td^k=-\|\tilde s_k\|^2\geq v_k.
+\]
+Thus the model bound and the $\eps$-directional derivative bound
+must be distinguished from a bound on the ordinary directional
+derivative of $f$.
+\end{remark}
+
+\paragraph{Serious step.}
+A trial step is accepted as a serious step if both of the following
+conditions hold:
+\begin{align}
+    f(x^k+\sigma_kd^k)-f(x^k)&\leq m_1\sigma_kv_k,
+        \label{eq:bundle-serious-decrease}\\
+    \hat s_{k+1}^Td^k&\geq m_2v_k.
+        \label{eq:bundle-serious-curvature}
+\end{align}
+Since $v_k<0$, \eqref{eq:bundle-serious-decrease} guarantees actual
+sufficient decrease in $f$ whenever a serious step is taken.
+
+Intuitively, if only the sufficient decrease condition holds, the
+step may be too small; if only the curvature condition holds, the
+step may be too large. We can then try adjusting the step size.
+If both conditions fail, the handwritten notes suggest taking a
+null step, keeping $x^{k+1}=x^k$. If both hold, take a serious step.
+
+\begin{remark}[On the null-step rule]
+For convex $f$ and an exact trial subgradient, the two conditions
+cannot fail simultaneously. Indeed, the subgradient inequality at
+$\hat x^{k+1}$ gives
+\[
+    \frac{f(\hat x^{k+1})-f(x^k)}{\sigma_k}
+        \leq\hat s_{k+1}^Td^k.
+\]
+If the curvature condition fails, then this quotient is strictly
+less than $m_2v_k<m_1v_k$, so sufficient decrease holds. Thus
+simultaneous failure is not a usable null-step criterion under
+these assumptions. The precise null-step and bundle-update rules
+still have to be specified.
+\end{remark}
 \end{document}
