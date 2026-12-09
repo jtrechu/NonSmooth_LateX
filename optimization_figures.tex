@@ -799,3 +799,43 @@
 
   \end{tikzpicture}%
 }
+
+\newcommand{\BundleAffineMinorantsFigure}{%
+  \begin{tikzpicture}[x=1.65cm,y=1.45cm,>=Stealth,font=\small,
+      line cap=round,line join=round]
+      % f(x)=.45*x^2+.85; tangency points -1.4, .45, 1.6.
+      \draw[black!60,->] (-2.35,0)--(2.48,0) node[right] {$x$};
+      \draw[black!60,->] (0,-.8)--(0,3.55);
+      \begin{scope}
+          \clip (-2.25,-.78) rectangle (2.3,3.45);
+          \draw[OptOrange!65,dashed,domain=-2.25:2.3]
+              plot (\x,{-1.26*\x-.032});
+          \draw[OptOrange!65,dashed,domain=-2.25:2.3]
+              plot (\x,{.405*\x+.758875});
+          \draw[OptOrange!65,dashed,domain=-2.25:2.3]
+              plot (\x,{1.44*\x-.302});
+          \draw[OptOrange,very thick]
+              (-2.25,2.803)--(-.475,.5665)--(1.025,1.174)--(2.3,3.01);
+          \draw[OptBlue,very thick,domain=-2.25:2.3,samples=100]
+              plot (\x,{.45*\x*\x+.85});
+      \end{scope}
+      \foreach \a/\lab/\val in {-1.4/y_2/1.732,.45/y_3/.941125,1.6/y_1/2.002}{
+          \draw[black!45,densely dotted] (\a,0)--(\a,\val);
+          \fill[OptBlue] (\a,\val) circle (1.7pt);
+          \draw[black!60] (\a,.035)--(\a,-.035);
+          \node[below=2pt] at (\a,0) {$\lab$};
+      }
+      \draw[OptRose,densely dotted] (-.3,0)--(-.3,.8905);
+      \fill[OptRose] (-.3,.8905) circle (1.7pt);
+      \draw[OptRose,thick] (-.3,.035)--(-.3,-.035);
+      \node[OptRose,below=12pt] at (-.3,0) {$x^k$};
+      \node[OptBlue,above left] at (2.15,2.930125) {$f$};
+      \node[OptOrange,left] at (-1.78,2.21) {$g_2$};
+      \node[OptOrange,below right] at (-.05,.738625) {$g_3$};
+      \node[OptOrange,right] at (1.9,2.43) {$g_1$};
+      \draw[OptBlue,very thick] (0.95,-.8)--(1.3,-.8)
+          node[right,black] {$f$};
+      \draw[OptOrange,very thick] (1.95,-.8)--(2.3,-.8)
+          node[right,black] {$\bar f=\max_i g_i$};
+  \end{tikzpicture}%
+}

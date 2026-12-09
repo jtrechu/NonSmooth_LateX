@@ -15,3 +15,11 @@
 \contentsline {subsection}{\numberline {3.3}Approximations of the subdifferential}{38}{subsection.3.3}%
 \contentsline {subsection}{\numberline {3.4}The $\varepsilon $-descent method}{43}{subsection.3.4}%
 \contentsline {subsubsection}{\numberline {3.4.1}Theoretical $\varepsilon $-descent method}{46}{subsubsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.5}Approximation of the $\varepsilon $-subdifferential: bundle methods}{46}{subsection.3.5}%
+\contentsline {subsubsection}{\numberline {3.5.1}Construction of the bundle}{46}{subsubsection.3.5.1}%
+\contentsline {subsubsection}{\numberline {3.5.2}Approximation of the $\varepsilon $-subdifferential}{47}{subsubsection.3.5.2}%
+\contentsline {paragraph}{Idea 1.}{48}{section*.29}%
+\contentsline {paragraph}{Idea 2.}{48}{section*.30}%
+\contentsline {subsubsection}{\numberline {3.5.3}Projection onto the approximate $\varepsilon $-subdifferential}{49}{subsubsection.3.5.3}%
+\contentsline {paragraph}{KKT conditions.}{49}{section*.31}%
+\contentsline {subsubsection}{\numberline {3.5.4}Goals and guarantees for the method}{50}{subsubsection.3.5.4}%

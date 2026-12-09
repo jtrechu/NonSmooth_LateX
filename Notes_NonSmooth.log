@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.10.17)  1 DEC 2026 16:23
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.10.17)  8 DEC 2026 15:15
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1003,18 +1003,18 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 c/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}{C:/Users/jtrec/Ap
 pData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 147.
+(Font)              <10> on input line 148.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 147.
+(Font)              <7> on input line 148.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 147.
+(Font)              <5> on input line 148.
 
 
 [2
 
 {C:/Users/jtrec/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/
 Users/jtrec/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}]
-Underfull \hbox (badness 10000) in paragraph at lines 189--191
+Underfull \hbox (badness 10000) in paragraph at lines 190--192
 
  []
 
@@ -1035,7 +1035,7 @@ c}]
 
 [9]
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 5
-39.
+40.
  (C:\Users\jtrec\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -1076,10 +1076,10 @@ File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 [26]
 
 [27]
-<descent_spiral.pdf, id=363, 427.89012pt x 416.92564pt>
+<descent_spiral.pdf, id=381, 427.89012pt x 416.92564pt>
 File: descent_spiral.pdf Graphic file (type pdf)
 <use descent_spiral.pdf>
-Package pdftex.def Info: descent_spiral.pdf  used on input line 1728.
+Package pdftex.def Info: descent_spiral.pdf  used on input line 1729.
 (pdftex.def)             Requested size: 350.53915pt x 341.56314pt.
 
 
@@ -1121,11 +1121,11 @@ Missing character: There is no n in font nullfont!
 Missing character: There is no t in font nullfont!
 Missing character: There is no = in font nullfont!
 Missing character: There is no ] in font nullfont!
-<nonsmooth_paraboloid_3d_kinkclear.pdf, id=437, 474.91739pt x 479.53001pt>
+<nonsmooth_paraboloid_3d_kinkclear.pdf, id=455, 474.91739pt x 479.53001pt>
 File: nonsmooth_paraboloid_3d_kinkclear.pdf Graphic file (type pdf)
 <use nonsmooth_paraboloid_3d_kinkclear.pdf>
 Package pdftex.def Info: nonsmooth_paraboloid_3d_kinkclear.pdf  used on input l
-ine 2154.
+ine 2155.
 (pdftex.def)             Requested size: 306.71924pt x 309.70058pt.
 
 
@@ -1138,10 +1138,10 @@ ine 2154.
 [37]
 
 [38]
-<max_function_surface.pdf, id=484, 357.10416pt x 358.1352pt>
+<max_function_surface.pdf, id=502, 357.10416pt x 358.1352pt>
 File: max_function_surface.pdf Graphic file (type pdf)
 <use max_function_surface.pdf>
-Package pdftex.def Info: max_function_surface.pdf  used on input line 2475.
+Package pdftex.def Info: max_function_surface.pdf  used on input line 2476.
 (pdftex.def)             Requested size: 359.30446pt x 360.3475pt.
 
 
@@ -1152,15 +1152,15 @@ Package pdftex.def Info: max_function_surface.pdf  used on input line 2475.
 [41]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2659.
+(hyperref)                removing `math shift' on input line 2660.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\varepsilon' on input line 2659.
+(hyperref)                removing `\varepsilon' on input line 2660.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2659.
+(hyperref)                removing `math shift' on input line 2660.
 
 
 
@@ -1173,31 +1173,46 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 [45]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2887.
+(hyperref)                removing `math shift' on input line 2920.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\varepsilon' on input line 2887.
+(hyperref)                removing `\varepsilon' on input line 2920.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2887.
+(hyperref)                removing `math shift' on input line 2920.
 
 
 
-[46] (Notes_NonSmooth.aux)
+[46]
+
+[47]
+
+[48]
+
+[49]
+
+[50] (Notes_NonSmooth.aux)
  ***********
 LaTeX2e <2025-06-01> patch level 1
 L3 programming layer <2025-09-02>
  ***********
-Package rerunfilecheck Info: File `Notes_NonSmooth.out' has not changed.
-(rerunfilecheck)             Checksum: 0AFBCA5369C8711EA58A4B924BB2D00B;4573.
+
+
+Package rerunfilecheck Warning: File `Notes_NonSmooth.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `Notes_NonSmooth.out':
+(rerunfilecheck)             Before: A1818D1D639184FA50897B2947AC4957;6113
+(rerunfilecheck)             After:  4DFF48884CFBEB43D0353571B0BCE5CB;4166.
  ) 
 Here is how much of TeX's memory you used:
- 32239 strings out of 468081
- 617798 string characters out of 5425788
- 987253 words of memory out of 5000000
- 60218 multiletter control sequences out of 15000+600000
+ 32603 strings out of 468081
+ 625266 string characters out of 5425788
+ 989546 words of memory out of 5000000
+ 60562 multiletter control sequences out of 15000+600000
  730935 words of font info for 109 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  102i,15n,107p,1014b,959s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1223,9 +1238,9 @@ rec/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C:/Users/jtr
 ec/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/jtre
 c/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
 
-Output written on Notes_NonSmooth.pdf (46 pages, 1022821 bytes).
+Output written on Notes_NonSmooth.pdf (50 pages, 1049786 bytes).
 PDF statistics:
- 747 PDF objects out of 1000 (max. 8388607)
- 230 named destinations out of 1000 (max. 500000)
- 16028 words of extra memory for PDF output out of 17280 (max. 10000000)
+ 804 PDF objects out of 1000 (max. 8388607)
+ 250 named destinations out of 1000 (max. 500000)
+ 16068 words of extra memory for PDF output out of 17280 (max. 10000000)
 

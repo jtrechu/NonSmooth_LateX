@@ -122,7 +122,8 @@
 \thispagestyle{plain}
 
     These course notes are a work in progress, they were last updated \today. They follow Prof. Dr. Neitzel's course during the winter semester of 2026-27 at Univeristät Bonn. They are based on my personal handwritten notes of the course so they are bound to be full of typos or inconsistencies. Feel encouraged to let me know if you spot any.
-
+    
+\setcounter{tocdepth}{2}
 \tableofcontents
 \clearpage
 
@@ -2916,4 +2917,286 @@ We distinguish two cases:
     \item If $f$ is bounded from below, the method terminates
     after finitely many iterations at an $\eps$-minimizer.
 \end{itemize}
+\subsection{Approximation of the $\eps$-subdifferential: bundle methods}
+\label{subsec:bundle-methods}
+
+The theoretical $\eps$-descent method requires us to compute the
+projection of the origin onto $\partial_\eps f(x^k)$ at each
+iteration. We now consider an approximation of this set obtained
+from finitely many subgradients evaluated at neighbouring points.
+
+\subsubsection{Construction of the bundle}
+
+We start by considering a smooth convex function $f$.
+The unique supporting affine function (affine minorant) at $y_1$ is
+\[
+    g_1(x)=f(y_1)+s_1^T(x-y_1),
+    \qquad s_1=\nabla f(y_1).
+\]
+By convexity, $f(x)\geq g_1(x)$ for every $x\in\R^n$, with
+$g_1(y_1)=f(y_1)$. Analogously, we can construct supporting affine
+functions $g_2,g_3$ at $y_2,y_3$, respectively. Rather than using a
+single affine minorant, we approximate $f$ by their pointwise maximum.
+
+More generally, let $f:\R^n\to\R$ be convex and consider points
+$y_1,\ldots,y_\ell\in\R^n$ and subgradients
+$s_i\in\partial f(y_i)$ for $i=1,\ldots,\ell$. We call the set
+\[
+    S_k=\{s_1,\ldots,s_\ell\},
+    \qquad I_k=\{1,\ldots,\ell\},
+\]
+the \emph{bundle}, with $I_k$ its index set. For each $i\in I_k$,
+define
+\[
+    g_i(x)=f(y_i)+s_i^T(x-y_i),
+    \qquad \bar f(x)=\max_{i\in I_k}g_i(x).
+\]
+Since $g_i(x)\leq f(x)$ for every $i\in I_k$ and every $x\in\R^n$,
+$\bar f$ is a convex, piecewise affine minorant of $f$. Moreover,
+at each bundle point,
+\[
+    f(y_i)=g_i(y_i)\leq\bar f(y_i)\leq f(y_i),
+    \qquad\text{hence}\qquad \bar f(y_i)=f(y_i).
+\]
+
+\begin{figure}[H]
+    \centering
+    \BundleAffineMinorantsFigure
+    \caption{Approximation of a smooth convex function by the
+    maximum of three supporting affine functions. The solid orange
+    segments constitute $\bar f$, while the dashed lines are the
+    extensions of the individual affine minorants.}
+    \label{fig:bundle-affine-minorants}
+\end{figure}
+
+\subsubsection{Approximation of the $\eps$-subdifferential}
+
+By \cref{prop:epsilon-subdifferential-maximum}, the
+$\eps$-subdifferential of $\bar f$ at $x^k$ is given by
+\[
+    \partial_\eps\bar f(x^k)=
+    \left\{
+    \sum_{i\in I_k}\beta_i s_i:
+    \begin{array}{l}
+        \beta_i\geq0,\quad\displaystyle\sum_{i\in I_k}\beta_i=1,\\[4pt]
+        \displaystyle\sum_{i\in I_k}\beta_i\bar\alpha_i^k\leq\eps
+    \end{array}
+    \right\},
+\]
+where
+\[
+    \bar\alpha_i^k\deff \bar f(x^k)-g_i(x^k)
+    =\bar f(x^k)-\bigl[f(y_i)+s_i^T(x^k-y_i)\bigr].
+\]
+Thus $\partial_\eps\bar f(x^k)$ consists of convex combinations
+of the stored subgradients for which the corresponding weighted
+linearization error is at most $\eps$.
+
+In analogy with \cref{eq:linearization-error}, define the
+linearization error with respect to the original function by
+\begin{equation}\label{eq:bundle-linearization-error}
+    \alpha_i^k\deff f(x^k)-\bigl[f(y_i)+s_i^T(x^k-y_i)\bigr]
+    =f(x^k)-g_i(x^k).
+\end{equation}
+In particular, $\alpha_i^k\geq0$ and
+$g_i(x^k)=f(x^k)-\alpha_i^k$.
+
+Assume that there exists $j\in I_k$ such that $x^k=y_j$.
+Then $\alpha_j^k=0$ and
+\[
+    \bar f(x^k)=\bar f(y_j)=f(y_j)=f(x^k).
+\]
+More generally, the condition $\alpha_j^k=0$ for some $j\in I_k$
+already implies $\bar f(x^k)=f(x^k)$, and consequently
+\[
+    \bar\alpha_i^k=\alpha_i^k,\qquad \forall i\in I_k.
+\]
+Since $g_i$ also supports $\bar f$ at $y_i$, we have
+$s_i\in\partial\bar f(y_i)$. Thus, under the preceding condition,
+\[
+    s_i\in\partial_\eps\bar f(x^k)
+    \quad\Longleftrightarrow\quad \alpha_i^k\leq\eps
+\]
+by \cref{lem:epsilon-linearization-error}.
+
+We introduce the set
+\begin{equation}\label{eq:bundle-epsilon-set}
+    S_{k,\eps}\deff
+    \left\{
+    \sum_{i\in I_k}\beta_i s_i:
+    \begin{array}{l}
+        \beta_i\geq0,\quad\displaystyle\sum_{i\in I_k}\beta_i=1,\\[4pt]
+        \displaystyle\sum_{i\in I_k}\beta_i\alpha_i^k\leq\eps
+    \end{array}
+    \right\}.
+\end{equation}
+If $\alpha_j^k=0$ for some $j\in I_k$, then
+$S_{k,\eps}=\partial_\eps\bar f(x^k)$.
+
+\paragraph{Idea 1.}
+Construct the bundle in such a way that, after every descent step,
+$\alpha_j^k=0$ for some $j\in I_k$. We can then use
+$S_{k,\eps}=\partial_\eps\bar f(x^k)$ as an approximation of
+$\partial_\eps f(x^k)$.
+
+The set $S_{k,\eps}$ is compact and convex: it is the image under
+the linear map $\beta\mapsto\sum_i\beta_i s_i$ of a closed convex
+subset of the compact simplex. Moreover, it is nonempty if and only if
+\[
+    M\deff\min_{i\in I_k}\alpha_i^k\leq\eps.
+\]
+Indeed, every convex combination of the $\alpha_i^k$ is at least
+$M$, and this lower bound is attained by placing all the weight
+on an index realizing the minimum.
+
+\paragraph{Idea 2.}
+The following lemma shows that $S_{k,\eps}$ is an inner
+approximation of $\partial_\eps f(x^k)$.
+
+\begin{lemma}\label{lem:bundle-inner-approximation}
+    $S_{k,\eps}\subseteq\partial_\eps f(x^k)$.
+\end{lemma}
+\begin{proof}
+Let $s\in S_{k,\eps}$ and write $s=\sum_{i\in I_k}\beta_i s_i$,
+where the coefficients satisfy \eqref{eq:bundle-epsilon-set}.
+By convexity and \eqref{eq:bundle-linearization-error}, for every
+$z\in\R^n$ and each $i\in I_k$,
+\begin{align*}
+    f(z)&\geq f(y_i)+s_i^T(z-y_i)\\
+        &=f(x^k)+s_i^T(z-x^k)-\alpha_i^k.
+\end{align*}
+Multiplying by $\beta_i\geq0$ and summing over $i\in I_k$ yields
+\[
+    \sum_{i\in I_k}\beta_i f(z)
+    \geq
+    \sum_{i\in I_k}\beta_i f(x^k)
+    +\sum_{i\in I_k}\beta_i s_i^T(z-x^k)
+    -\sum_{i\in I_k}\beta_i\alpha_i^k.
+\]
+Since $\sum_i\beta_i=1$ and $\sum_i\beta_i s_i=s$, we obtain
+\[
+    f(z)\geq f(x^k)+s^T(z-x^k)
+    -\underbrace{\sum_{i\in I_k}\beta_i\alpha_i^k}_{\leq\eps}
+    \geq f(x^k)+s^T(z-x^k)-\eps.
+\]
+Hence $s\in\partial_\eps f(x^k)$.
+\end{proof}
+
+\subsubsection{Projection onto the approximate $\eps$-subdifferential}
+
+By the characterization of $S_{k,\eps}$, computing
+\[
+    \min_{s\in S_{k,\eps}}\frac12\|s-0\|^2
+\]
+amounts to solving a smooth convex optimization problem with
+linear equality and inequality constraints, namely
+\begin{equation}\label{eq:bundle-quadratic-program}
+    \begin{aligned}
+        \min_{\beta\in\R^\ell}\quad&
+        \frac12\left\|\sum_{i\in I_k}\beta_i s_i\right\|^2\\
+        \text{s.t.}\quad&
+        \beta_i\geq0,\qquad i\in I_k,\\
+        &\sum_{i\in I_k}\beta_i=1,\\
+        &\sum_{i\in I_k}\beta_i\alpha_i^k\leq\eps.
+    \end{aligned}
+\end{equation}
+When $S_{k,\eps}$ is nonempty, this problem is well posed and can
+be characterized by the KKT conditions. Set
+\[
+    s(\beta)\deff\sum_{i\in I_k}\beta_i s_i,
+    \qquad
+    \tilde s_k=s(\tilde\beta)
+    =\operatorname{Proj}_{S_{k,\eps}}(0),
+\]
+where $\tilde\beta$ is an optimal solution of
+\eqref{eq:bundle-quadratic-program}. The coefficients
+$\tilde\beta$ need not be unique, whereas the projected vector
+$\tilde s_k$ is unique by strict convexity of the squared norm
+as a function of $s$.
+
+\paragraph{KKT conditions.}
+A feasible $\tilde\beta$ is optimal if and only if there exist
+multipliers $\lambda_j\geq0$ for $j\in I_k$, $\mu\in\R$ and
+$\nu\geq0$ such that
+\begin{equation}\label{eq:bundle-kkt}
+    \begin{aligned}
+        &s(\tilde\beta)^Ts_j-\lambda_j+\mu+\nu\alpha_j^k=0,
+        &&j\in I_k,\\
+        &\lambda_j\tilde\beta_j=0,
+        &&j\in I_k,\\
+        &\tilde\beta_j\geq0,
+        &&j\in I_k,\\
+        &\sum_{i\in I_k}\tilde\beta_i=1,\qquad
+        \sum_{i\in I_k}\tilde\beta_i\alpha_i^k\leq\eps,\\
+        &\nu\left(\sum_{i\in I_k}\tilde\beta_i\alpha_i^k-\eps\right)=0.
+    \end{aligned}
+\end{equation}
+Necessity and sufficiency follow from convexity and the affine
+nature of the constraints. Multiplying the stationarity condition
+by $\tilde\beta_j$ and summing over $j\in I_k$, we obtain
+\[
+    \|\tilde s_k\|^2+\mu+
+    \nu\sum_{j\in I_k}\tilde\beta_j\alpha_j^k=0.
+\]
+By complementary slackness,
+$\mu=-\|\tilde s_k\|^2-\nu\eps$. Substituting this expression into
+the stationarity condition and using $\lambda_j\geq0$ gives the
+following equivalent characterization: a feasible $\tilde\beta$
+is optimal if and only if there exists $\nu_k\geq0$ such that
+\begin{equation}\label{eq:bundle-kkt-reduced}
+    \begin{aligned}
+        &\nu_k\left(\sum_{i\in I_k}
+            \tilde\beta_i\alpha_i^k-\eps\right)=0,\\
+        &s(\tilde\beta)^Ts_j+\nu_k\alpha_j^k
+            \geq\|\tilde s_k\|^2+\nu_k\eps,
+        \qquad j\in I_k.
+    \end{aligned}
+\end{equation}
+Conversely, if these conditions hold, setting $\nu=\nu_k$,
+$\mu=-\|\tilde s_k\|^2-\nu_k\eps$ and
+\[
+    \lambda_j=s(\tilde\beta)^Ts_j+\nu_k\alpha_j^k
+        -\|\tilde s_k\|^2-\nu_k\eps
+\]
+gives nonnegative multipliers satisfying stationarity. Their
+complementarity follows from
+$\sum_j\tilde\beta_j\lambda_j=0$ and the nonnegativity of each term.
+
+% The handwritten notes assert uniqueness of the multipliers.
+% This is not guaranteed for a convex quadratic program with affine
+% constraints; only the projected vector is necessarily unique.
+\begin{remark}
+    Although $\tilde s_k$ is unique, uniqueness of the KKT
+    multipliers is not guaranteed in general.
+\end{remark}
+
+\subsubsection{Goals and guarantees for the method}
+
+The construction of the method should ensure the following:
+\begin{itemize}
+    \item $\alpha_j^k=0$ for some $j\in I_k$, so that
+    $\bar f(x^k)=f(x^k)$.
+    \item $\eps\geq\min_{i\in I_k}\alpha_i^k$, so that
+    $S_{k,\eps}$ is nonempty.
+    \item Sufficient descent. In particular, we need to determine
+    whether the direction obtained from $\tilde s_k$ is an actual
+    descent direction for $f$ and how to choose an appropriate step size.
+\end{itemize}
+
+The stopping criterion follows from
+\cref{lem:bundle-inner-approximation,thm:epsilon-optimality}:
+\[
+    \tilde s_k=0
+    \quad\Longrightarrow\quad
+    0\in S_{k,\eps}\subseteq\partial_\eps f(x^k)
+    \quad\Longrightarrow\quad
+    x^k\text{ is an $\eps$-minimizer}.
+\]
+In practice, using the unnormalized candidate direction
+$d^k=-\tilde s_k$, one may instead stop when
+\[
+    \|\tilde s_k\|=\|d^k\|\leq\eta
+\]
+for a prescribed tolerance $\eta>0$. This is a numerical stopping
+criterion rather than the exact $\eps$-optimality guarantee above.
 \end{document}
